@@ -42,6 +42,13 @@ nav div{display:flex;max-width:480px;margin:0 auto}nav button{flex:1;background:
 .neg{color:var(--bad)}.amt{font-weight:700;white-space:nowrap}.pill{font-size:12px;color:var(--em);background:var(--line);border-radius:10px;padding:2px 8px}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.three b{display:block;font-size:16px}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.key{background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:20px;padding:14px 0;box-shadow:var(--sh)}.key.op{color:var(--em);background:var(--line)}.key.eq{background:var(--em);color:#fff}.five{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:10px;text-align:center}.five b{display:block;font-size:15px}
 #toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:14px;background:var(--em);color:#fff;font-weight:600;z-index:30;font-size:13px}
+.pin-box{max-width:320px;margin:48px auto;text-align:center}
+.pin-dots{display:flex;justify-content:center;gap:14px;margin:22px 0}
+.pin-dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--em);display:inline-block}
+.pin-dots span.on{background:var(--em)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.pin-pad button{background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:22px;padding:16px 0;border-radius:16px;box-shadow:var(--sh)}
+.pin-err{color:var(--bad);font-size:13px;min-height:20px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -49,6 +56,9 @@ nav div{display:flex;max-width:480px;margin:0 auto}nav button{flex:1;background:
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+const APP_PIN = "7956";
+const PIN_KEY = "kudumbam.pin.ok";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD1DJ75DCMyG5tSh6Y16Jp4Y4NpgXVxLlM",
@@ -87,6 +97,42 @@ const emSaved=()=>(S.es||0)+sum(S.sav.filter(x=>x.type===SAVT[0]));
 const accName=id=>{const a=S.acc.find(a=>String(a.id)===String(id));return a?a.name:""};
 const accBal=a=>{if(!a.id)return a.bal||0;const m=x=>x.ac&&String(x.ac)===String(a.id);return (a.bal||0)+sum(S.inc.filter(m))-sum(S.exp.filter(m))-sum(S.sav.filter(m))};
 function shift(n){const[y,m]=mon.split("-").map(Number),t=y*12+m-1+n;mon=Math.floor(t/12)+"-"+String(t%12+1).padStart(2,"0")}
+
+/* ---------- PIN Lock ---------- */
+function checkPin(){
+  let unlocked=false;
+  try{unlocked=localStorage.getItem(PIN_KEY)===APP_PIN}catch(e){}
+  if(unlocked){boot();return}
+  let entered="",err="";
+  const drawPin=()=>{
+    const dots=[0,1,2,3].map(i=>`<span class="${i<entered.length?"on":""}"></span>`).join("");
+    const keys=["1","2","3","4","5","6","7","8","9","C","0","⌫"];
+    $("#app").innerHTML=`<div class="pin-box">
+      <div class="brand">K <b>❤️</b> M<small>Family</small></div>
+      <p class="mute" style="margin-top:10px">🔒 4-Digit PIN podunga</p>
+      <div class="pin-dots">${dots}</div>
+      <div class="pin-err">${err}</div>
+      <div class="pin-pad">${keys.map(k=>`<button data-pk="${k}">${k}</button>`).join("")}</div>
+    </div>`;
+    document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{
+      const k=b.dataset.pk;err="";
+      if(k==="C")entered="";
+      else if(k==="⌫")entered=entered.slice(0,-1);
+      else if(entered.length<4)entered+=k;
+      if(entered.length===4){
+        if(entered===APP_PIN){
+          try{localStorage.setItem(PIN_KEY,APP_PIN)}catch(e){}
+          boot();return;
+        }else{
+          err="Thappana PIN — marubadi try pannunga";
+          entered="";
+        }
+      }
+      drawPin();
+    });
+  };
+  drawPin();
+}
 
 /* ---------- save + Firebase Realtime sync ---------- */
 function flash(t){let d=$("#toast");if(!d){d=document.createElement("div");d.id="toast";document.body.appendChild(d)}d.textContent=t;d.style.background=t.startsWith("✓")?"var(--em)":"var(--bad)";clearTimeout(flash.t);flash.t=setTimeout(()=>d.remove(),1800)}
@@ -363,7 +409,7 @@ function wire(){
   all("[data-exp]",b=>b.onclick=exportCSV);
   const rs=$("#rs");if(rs)rs.onclick=()=>{if(!rs.dataset.s){rs.dataset.s=1;rs.textContent="Uruthiya? Marubadi tap";return}resetAll()};
 }
-boot();
+checkPin();
 </script>
 </body>
 </html>
