@@ -28,9 +28,9 @@ h2{font-size:16px;margin:22px 0 10px}h1{font-size:24px;margin:4px 0}
 .hero .bar{background:rgba(255,255,255,.2)}.hero .bar i{background:#f3d994}
 button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 16px;background:var(--em);color:#fff;font-weight:600}
 button.ghost{background:transparent;color:var(--em);border:1px solid var(--line)}button.sm{padding:6px 12px;font-size:13px;border-radius:10px}
-button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:11px}.qa button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:10px 4px;font-size:13px;box-shadow:var(--sh)}
-input{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0 12px}
+input,select{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0 12px}
 label{font-size:13px;color:var(--mute)}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
 nav div{display:flex;max-width:480px;margin:0 auto}nav button{flex:1;background:none;color:var(--mute);border-radius:0;padding:9px 0;font-size:11px;font-weight:600}nav button span{display:block;font-size:19px}nav button.on{color:var(--em)}
@@ -254,14 +254,16 @@ function modal(title,fields,onSave,onDel,label="Save"){
   const getOpts=f=>typeof f.o==="function"?f.o(V):f.o;
   const grab=()=>fields.forEach(f=>{if(f.t!=="chips"){const e=fs.querySelector("#f_"+f.k);if(e)V[f.k]=e.value}});
   const draw=()=>{
-    fields.forEach(f=>{if(f.t==="chips"){const opts=getOpts(f);if(!opts.some(([v])=>v===V[f.k]))V[f.k]=opts[0][0]}});
+    fields.forEach(f=>{if(f.t==="chips"||f.t==="select"){const opts=getOpts(f);if(!opts.some(([v])=>String(v)===String(V[f.k])))V[f.k]=opts[0][0]}});
     fs.innerHTML=fields.map(f=>{
       const lbl=typeof f.l==="function"?f.l(V):f.l;
-      return f.t==="chips"?`<label>${lbl}</label><div class="chips">${getOpts(f).map(([v,n])=>`<button class="chip ${V[f.k]===v?"on":""}" data-k="${f.k}" data-v="${esc(v)}">${esc(n)}</button>`).join("")}</div>`:`<label>${lbl}</label><input id="f_${f.k}" type="${f.t||"text"}" ${f.t==="number"?'inputmode="decimal"':""} value="${esc(V[f.k])}">`;
+      if(f.t==="chips")return `<label>${lbl}</label><div class="chips">${getOpts(f).map(([v,n])=>`<button class="chip ${String(V[f.k])===String(v)?"on":""}" data-k="${f.k}" data-v="${esc(v)}">${esc(n)}</button>`).join("")}</div>`;
+      if(f.t==="select")return `<label>${lbl}</label><select id="f_${f.k}">${getOpts(f).map(([v,n])=>`<option value="${esc(v)}" ${String(V[f.k])===String(v)?"selected":""}>${esc(n)}</option>`).join("")}</select>`;
+      return `<label>${lbl}</label><input id="f_${f.k}" type="${f.t||"text"}" ${f.t==="number"?'inputmode="decimal"':""} value="${esc(V[f.k])}">`;
     }).join("");
     fs.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{grab();V[b.dataset.k]=b.dataset.v;draw()});
   };
-  fields.forEach(f=>{const opts=f.t==="chips"?getOpts(f):null;V[f.k]=f.v??(opts?opts[0][0]:"")});
+  fields.forEach(f=>{const opts=(f.t==="chips"||f.t==="select")?getOpts(f):null;V[f.k]=f.v??(opts?opts[0][0]:"")});
   draw();document.body.appendChild(m);
   m.querySelector("#x").onclick=()=>m.remove();
   m.querySelector("#ok").onclick=()=>{grab();const o={};
@@ -270,11 +272,11 @@ function modal(title,fields,onSave,onDel,label="Save"){
   if(onDel)m.querySelector("#del").onclick=()=>{onDel();m.remove();save();render()};
 }
 const M4=()=>["a","b","c","d"].map(k=>[k,who(k)]),WHO=()=>[...M4(),["f","Veedu"]],WHO2=()=>[...M4(),["f","Ellarum"]],WHO1=()=>M4();
-const ACCF=l=>S.acc.length?[{k:"ac",l,t:"chips",o:[["","—"],...S.acc.map(a=>[String(a.id),(a.kind==="cash"?"💵 ":"🏦 ")+a.name+" ("+who(a.w)+")"])]}]:[];
+const ACCF=l=>[{k:"ac",l,t:"select",o:S.acc.length?[["","-- Account select pannunga --"],...S.acc.map(a=>[String(a.id),(a.kind==="cash"?"💵 ":"🏦 ")+a.name+" ("+who(a.w)+") — "+inr(accBal(a))])]:[["","-- Mudhalla Home-la Bank/Cash add pannunga --"]]}];
 const FLD={
- exp:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaar selavu?",t:"chips",o:WHO()},{k:"cat",l:"Enna selavu?",t:"chips",o:CATS.map(c=>[c,c])},...ACCF("Epdi pay pannathu? (Cash / Bank)"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
- sav:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaar save panninaanga?",t:"chips",o:WHO2()},{k:"type",l:"Enga save / invest?",t:"chips",o:SAVT.map(c=>[c,c])},...ACCF("Entha account-la irundhu?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
- inc:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaarukku?",t:"chips",o:WHO1()},{k:"type",l:"Enna varumanam?",t:"chips",o:INCS.map(c=>[c,c])},...ACCF("Entha account-ku vandhudhu?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
+ exp:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaar selavu?",t:"chips",o:WHO()},{k:"cat",l:"Enna selavu?",t:"chips",o:CATS.map(c=>[c,c])},...ACCF("Entha Account / Cash-la less aaganum?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
+ sav:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaar save panninaanga?",t:"chips",o:WHO2()},{k:"type",l:"Enga save / invest?",t:"chips",o:SAVT.map(c=>[c,c])},...ACCF("Entha Account / Cash-la irundhu?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
+ inc:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaarukku?",t:"chips",o:WHO1()},{k:"type",l:"Enna varumanam?",t:"chips",o:INCS.map(c=>[c,c])},...ACCF("Entha Account / Cash-ku vandhudhu?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
  goals:()=>[{k:"name",l:"Goal peyar (New mobile, AC, Car...)",req:1},{k:"target",l:"Target (₹)",t:"number",req:1},{k:"saved",l:"Ippo saved (₹)",t:"number"},{k:"date",l:"Target date",t:"date"}],
  loans:()=>[{k:"name",l:"Peyar (Car loan, Credit card...)",req:1},{k:"out",l:"Baaki thogai (₹)",t:"number",req:1},{k:"emi",l:"Maasa EMI (₹)",t:"number"},{k:"rate",l:"Interest % (varusham)",t:"number"}]};
 FLD.acc=()=>[
