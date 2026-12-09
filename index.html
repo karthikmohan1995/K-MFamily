@@ -58,7 +58,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebas
 import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
 const APP_PIN = "7956";
-const PIN_KEY = "kudumbam.pin.ok";
+const IDLE_MS = 60000; // 1 minute
 
 const firebaseConfig = {
   apiKey: "AIzaSyD1DJ75DCMyG5tSh6Y16Jp4Y4NpgXVxLlM",
@@ -84,6 +84,7 @@ function fix(o){if(o)COLS.forEach(c=>o[c]=o[c]||[]);return o}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
 const me=()=>{try{return localStorage.getItem("kudumbam.me")}catch(e){return null}};
 let S=null,tab="home",P=null,R=emptyR(),synced={},ready=false,L0=fix(load()),flt="all",ctab="c",ce="",asked=false;
+let locked=true,booted=false,idleTimer=null,lastActive=Date.now();
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let mon=today().slice(0,7);
 const inr=n=>"₹"+Math.round(n||0).toLocaleString("en-IN");
@@ -98,11 +99,32 @@ const accName=id=>{const a=S.acc.find(a=>String(a.id)===String(id));return a?a.n
 const accBal=a=>{if(!a.id)return a.bal||0;const m=x=>x.ac&&String(x.ac)===String(a.id);return (a.bal||0)+sum(S.inc.filter(m))-sum(S.exp.filter(m))-sum(S.sav.filter(m))};
 function shift(n){const[y,m]=mon.split("-").map(Number),t=y*12+m-1+n;mon=Math.floor(t/12)+"-"+String(t%12+1).padStart(2,"0")}
 
-/* ---------- PIN Lock ---------- */
-function checkPin(){
-  let unlocked=false;
-  try{unlocked=localStorage.getItem(PIN_KEY)===APP_PIN}catch(e){}
-  if(unlocked){boot();return}
+/* ---------- PIN Lock + 1-Min Auto-Lock ---------- */
+function resetIdle(){
+  if(locked)return;
+  lastActive=Date.now();
+  clearTimeout(idleTimer);
+  idleTimer=setTimeout(lockApp,IDLE_MS);
+}
+
+function lockApp(){
+  if(locked)return;
+  locked=true;
+  clearTimeout(idleTimer);
+  document.querySelectorAll(".modal").forEach(m=>m.remove());
+  showPin();
+}
+
+["pointerdown","keydown","touchstart","click","scroll","input"].forEach(ev=>{
+  window.addEventListener(ev,resetIdle,{passive:true});
+});
+document.addEventListener("visibilitychange",()=>{
+  if(!locked&&!document.hidden&&Date.now()-lastActive>=IDLE_MS){
+    lockApp();
+  }
+});
+
+function showPin(){
   let entered="",err="";
   const drawPin=()=>{
     const dots=[0,1,2,3].map(i=>`<span class="${i<entered.length?"on":""}"></span>`).join("");
@@ -121,8 +143,10 @@ function checkPin(){
       else if(entered.length<4)entered+=k;
       if(entered.length===4){
         if(entered===APP_PIN){
-          try{localStorage.setItem(PIN_KEY,APP_PIN)}catch(e){}
-          boot();return;
+          locked=false;
+          resetIdle();
+          if(!booted){booted=true;boot()}else{render()}
+          return;
         }else{
           err="Thappana PIN — marubadi try pannunga";
           entered="";
@@ -377,6 +401,7 @@ function setup(){
     P=split(S);R={};COLS.forEach(c=>R[c]=S[c]);save();render()}}
 
 function render(){
+  if(locked)return;
   const ae=document.activeElement;if(tab==="calc"&&ae&&ae.tagName==="INPUT"&&ae.closest("#app"))return;
   if(!ready){$("#app").innerHTML='<div class="brand">K <b>❤️</b> M<small>Family</small></div><p class="mute">Ungal family data load aagudhu…</p>';return}
   if(!S){setup();return}
@@ -409,7 +434,7 @@ function wire(){
   all("[data-exp]",b=>b.onclick=exportCSV);
   const rs=$("#rs");if(rs)rs.onclick=()=>{if(!rs.dataset.s){rs.dataset.s=1;rs.textContent="Uruthiya? Marubadi tap";return}resetAll()};
 }
-checkPin();
+showPin();
 </script>
 </body>
 </html>
