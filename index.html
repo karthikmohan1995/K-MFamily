@@ -74,7 +74,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebas
 import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
 const APP_PIN = "7956";
-const IDLE_MS = 60000; // 1 minute
+const IDLE_MS = 60000;
 
 const firebaseConfig = {
   apiKey: "AIzaSyD1DJ75DCMyG5tSh6Y16Jp4Y4NpgXVxLlM",
@@ -90,8 +90,9 @@ const firebaseConfig = {
 const fbApp = initializeApp(firebaseConfig);
 const rtdb = getDatabase(fbApp);
 
-const DEFAULT_CATS=["🛒 Groceries","🏠 Veetu / Rent","⚡ Bill","📱 Recharge / Net","🍽️ Hotel / Food","⛽ Travel","💊 Medical","🛍️ Shopping","🎬 Fun","📚 Education","👶 Kids","🔧 Maintenance","🛡️ Insurance","🎁 Gift / Function","🧾 Matravai"];
-const SYMBOLS=["🛒","🏠","⚡","📱","🍽️","⛽","💊","🛍️","🎬","📚","👶","🔧","🛡️","🎁","🧾","🚌","☕","💇","🐾","✈️","🏋️","💻","🎉","🪴"];
+const LOAN_CAT="🏦 Loan";
+const DEFAULT_CATS=["🛒 Groceries","🏠 Veetu / Rent","⚡ Bill","📱 Recharge / Net","🍽️ Hotel / Food","⛽ Travel","💊 Medical","🛍️ Shopping","🎬 Fun","📚 Education","👶 Kids","🔧 Maintenance","🛡️ Insurance",LOAN_CAT,"🎁 Gift / Function","🧾 Matravai"];
+const SYMBOLS=["🛒","🏠","⚡","📱","🍽️","⛽","💊","🛍️","🎬","📚","👶","🔧","🛡️","🏦","🎁","🧾","🚌","☕","💇","🐾","✈️","🏋️","💻","🎉"];
 const SAVT=["🛡️ Emergency fund","📈 Mutual fund / SIP","📊 Stocks","🪙 Gold","🏦 FD / RD","🧓 PPF / NPS","🐖 Cash / Chit","🧾 Matravai"];
 const INCS=["💼 Salary","🎁 Bonus","💵 Extra income","🏘️ Rent / Side","🧾 Matravai"];
 const COLS=["exp","goals","loans","sav","inc","calc","acc"],KEY="kudumbam.v1";
@@ -106,17 +107,17 @@ let locked=true,booted=false,idleTimer=null,lastActive=Date.now();
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let mon=today().slice(0,7);
 
-// Report multi-filters
 let rf=today().slice(0,7)+"-01",rt=today(),rType="all",rWho="all",rCat="all",rAcc="all";
 
 const inr=n=>"₹"+Math.round(n||0).toLocaleString("en-IN");
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=s=>document.querySelector(s),pct=(a,b)=>b>0?Math.max(0,Math.min(100,Math.round(a/b*100))):0;
 const sum=a=>a.reduce((s,x)=>s+(+x.amt||0),0),inM=(a,m)=>a.filter(x=>x.d&&x.d.slice(0,7)===m);
-const getCats=()=>(S&&Array.isArray(S.cats)&&S.cats.length)?S.cats:DEFAULT_CATS;
+const getCats=()=>{const list=(S&&Array.isArray(S.cats)&&S.cats.length)?S.cats:DEFAULT_CATS;return list.includes(LOAN_CAT)?list:[...list,LOAN_CAT]};
 const who=k=>k==="a"?S.a:k==="b"?S.b:k==="c"?(S.c||"Appa"):k==="d"?(S.d||"Amma"):"Veedu",whoS=k=>k==="f"?"Ellarum":who(k);
 const monName=m=>new Date(m+"-01T12:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"});
-const base=()=>(S.ia||0)+(S.ib||0)+(S.ic||0)+(S.id2||0),income=m=>base()+sum(inM(S.inc,m)),emi=()=>S.loans.reduce((s,l)=>s+(+l.emi||0),0);
+const base=()=>(S.ia||0)+(S.ib||0)+(S.ic||0)+(S.id2||0),income=m=>base()+sum(inM(S.inc,m));
+const emi=()=>S.loans.reduce((s,l)=>s+((+l.out||0)>0?(+l.emi||0):0),0);
 const baseOf=k=>k==="a"?(S.ia||0):k==="b"?(S.ib||0):k==="c"?(S.ic||0):k==="d"?(S.id2||0):0;
 const incOf=(k,m)=>baseOf(k)+sum(inM(S.inc,m).filter(x=>x.w===k));
 const emSaved=()=>(S.es||0)+sum(S.sav.filter(x=>x.type===SAVT[0]));
@@ -125,6 +126,20 @@ const accName=id=>{const a=accObj(id);return a?a.name+" ("+who(a.w)+")":""};
 const accBal=a=>{if(!a.id)return a.bal||0;const m=x=>x.ac&&String(x.ac)===String(a.id);return (a.bal||0)+sum(S.inc.filter(m))-sum(S.exp.filter(m))-sum(S.sav.filter(m))};
 function shift(n){const[y,m]=mon.split("-").map(Number),t=y*12+m-1+n;mon=Math.floor(t/12)+"-"+String(t%12+1).padStart(2,"0")}
 
+function applyLoanDeduction(loanId,amt){
+  const l=S.loans.find(x=>String(x.id)===String(loanId));
+  if(!l||!amt)return 0;
+  if(!l.orig)l.orig=l.out;
+  const interest=l.out*(l.rate||0)/1200;
+  const principalPaid=Math.min(l.out,Math.max(0,Math.round(amt-interest)));
+  l.out=Math.max(0,Math.round(l.out-principalPaid));
+  return principalPaid;
+}
+function revertLoanDeduction(loanId,paidAmt){
+  const l=S.loans.find(x=>String(x.id)===String(loanId));
+  if(l&&paidAmt)l.out=Math.round((l.out||0)+paidAmt);
+}
+
 /* ---------- PIN Lock + 1-Min Auto-Lock ---------- */
 function resetIdle(){
   if(locked)return;
@@ -132,7 +147,6 @@ function resetIdle(){
   clearTimeout(idleTimer);
   idleTimer=setTimeout(lockApp,IDLE_MS);
 }
-
 function lockApp(){
   if(locked)return;
   locked=true;
@@ -140,16 +154,12 @@ function lockApp(){
   document.querySelectorAll(".modal").forEach(m=>m.remove());
   showPin();
 }
-
 ["pointerdown","keydown","touchstart","click","scroll","input"].forEach(ev=>{
   window.addEventListener(ev,resetIdle,{passive:true});
 });
 document.addEventListener("visibilitychange",()=>{
-  if(!locked&&!document.hidden&&Date.now()-lastActive>=IDLE_MS){
-    lockApp();
-  }
+  if(!locked&&!document.hidden&&Date.now()-lastActive>=IDLE_MS)lockApp();
 });
-
 function showPin(){
   let entered="",err="";
   const drawPin=()=>{
@@ -169,14 +179,10 @@ function showPin(){
       else if(entered.length<4)entered+=k;
       if(entered.length===4){
         if(entered===APP_PIN){
-          locked=false;
-          resetIdle();
+          locked=false;resetIdle();
           if(!booted){booted=true;boot()}else{render()}
           return;
-        }else{
-          err="Thappana PIN — marubadi try pannunga";
-          entered="";
-        }
+        }else{err="Thappana PIN — marubadi try pannunga";entered=""}
       }
       drawPin();
     });
@@ -252,9 +258,7 @@ function boot(){
         P=split(L0);R=emptyR();
         COLS.forEach(c=>R[c]=L0[c]||[]);
         rebuild();save();L0=null;
-      }else{
-        P=null;
-      }
+      }else{P=null}
     }
     rebuild();render();
   },()=>{
@@ -271,10 +275,12 @@ function modal(title,fields,onSave,onDel,label="Save"){
   m.innerHTML=`<div class="sheet"><div class="row"><h2 style="margin:0">${title}</h2><button class="ghost sm" id="x" aria-label="Close">✕</button></div><div style="margin-top:12px" id="fs"></div><div class="row">${onDel?'<button class="ghost" id="del" style="color:var(--bad)">Delete</button>':""}<button id="ok" style="flex:1">${label}</button></div></div>`;
   const fs=m.querySelector("#fs");
   const getOpts=f=>typeof f.o==="function"?f.o(V):f.o;
-  const grab=()=>fields.forEach(f=>{if(f.t!=="chips"){const e=fs.querySelector("#f_"+f.k);if(e)V[f.k]=e.value}});
+  const visFields=()=>fields.filter(f=>!f.show||f.show(V));
+  const grab=()=>visFields().forEach(f=>{if(f.t!=="chips"){const e=fs.querySelector("#f_"+f.k);if(e)V[f.k]=e.value}});
   const draw=()=>{
-    fields.forEach(f=>{if(f.t==="chips"||f.t==="select"){const opts=getOpts(f);if(!opts.some(([v])=>String(v)===String(V[f.k])))V[f.k]=opts[0][0]}});
-    fs.innerHTML=fields.map(f=>{
+    const active=visFields();
+    active.forEach(f=>{if(f.t==="chips"||f.t==="select"){const opts=getOpts(f);if(!opts.some(([v])=>String(v)===String(V[f.k])))V[f.k]=opts[0][0]}});
+    fs.innerHTML=active.map(f=>{
       const lbl=typeof f.l==="function"?f.l(V):f.l;
       if(f.t==="chips")return `<label>${lbl}</label><div class="chips">${getOpts(f).map(([v,n])=>`<button class="chip ${String(V[f.k])===String(v)?"on":""}" data-k="${f.k}" data-v="${esc(v)}">${esc(n)}</button>`).join("")}</div>`;
       if(f.t==="select")return `<label>${lbl}</label><select id="f_${f.k}">${getOpts(f).map(([v,n])=>`<option value="${esc(v)}" ${String(V[f.k])===String(v)?"selected":""}>${esc(n)}</option>`).join("")}</select>`;
@@ -286,27 +292,64 @@ function modal(title,fields,onSave,onDel,label="Save"){
   draw();document.body.appendChild(m);
   m.querySelector("#x").onclick=()=>m.remove();
   m.querySelector("#ok").onclick=()=>{grab();const o={};
-    for(const f of fields){const v=f.t==="number"?+V[f.k]||0:V[f.k];if(f.req&&!v){const e=fs.querySelector("#f_"+f.k);if(e){e.style.borderColor="var(--bad)";e.focus()}return}o[f.k]=v}
+    for(const f of visFields()){const v=f.t==="number"?+V[f.k]||0:V[f.k];if(f.req&&!v){const e=fs.querySelector("#f_"+f.k);if(e){e.style.borderColor="var(--bad)";e.focus()}return}o[f.k]=v}
     onSave(o);m.remove();save();render()};
   if(onDel)m.querySelector("#del").onclick=()=>{onDel();m.remove();save();render()};
 }
 const M4=()=>["a","b","c","d"].map(k=>[k,who(k)]),WHO=()=>[...M4(),["f","Veedu"]],WHO2=()=>[...M4(),["f","Ellarum"]];
 const ACCF=l=>[{k:"ac",l,t:"select",o:S.acc.length?[["","-- Account select pannunga --"],...S.acc.map(a=>[String(a.id),(a.kind==="cash"?"💵 ":"🏦 ")+a.name+" ("+who(a.w)+") — "+inr(accBal(a))])]:[["","-- Mudhalla Bank/Cash tab-la add pannunga --"]]}];
+const LOANF=()=>S.loans.length?[{k:"loanId",l:"Entha Loan-ku pay pannathu?",t:"select",show:v=>v.cat===LOAN_CAT,o:[["","-- Select Loan (optional) --"],...S.loans.map(l=>[String(l.id),l.name+" (Baaki: "+inr(l.out)+")"])]}]:[];
 const FLD={
- exp:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaar selavu?",t:"chips",o:WHO()},{k:"cat",l:"Enna selavu?",t:"chips",o:getCats().map(c=>[c,c])},...ACCF("Entha Account / Cash-la less aaganum?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
+ exp:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaar selavu?",t:"chips",o:WHO()},{k:"cat",l:"Enna selavu?",t:"chips",o:getCats().map(c=>[c,c])},...LOANF(),...ACCF("Entha Account / Cash-la less aaganum?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
  sav:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaar save panninaanga?",t:"chips",o:WHO2()},{k:"type",l:"Enga save / invest?",t:"chips",o:SAVT.map(c=>[c,c])},...ACCF("Entha Account / Cash-la irundhu?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
  inc:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaarukku?",t:"chips",o:WHO()},{k:"type",l:"Enna varumanam?",t:"chips",o:INCS.map(c=>[c,c])},...ACCF("Entha Account / Cash-ku vandhudhu?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
  goals:()=>[{k:"name",l:"Goal peyar (New mobile, AC, Car...)",req:1},{k:"target",l:"Target (₹)",t:"number",req:1},{k:"saved",l:"Ippo saved (₹)",t:"number"},{k:"date",l:"Target date",t:"date"}],
  loans:()=>[{k:"name",l:"Peyar (Car loan, Credit card...)",req:1},{k:"out",l:"Baaki thogai (₹)",t:"number",req:1},{k:"emi",l:"Maasa EMI (₹)",t:"number"},{k:"rate",l:"Interest % (varusham)",t:"number"}]};
-FLD.acc=()=>[
+FLD.acc=(isNew=true)=>[
   {k:"kind",l:"Enna account?",t:"chips",o:[["bank","🏦 Bank"],["cash","💵 Cash"]]},
   {k:"name",l:v=>v.kind==="cash"?"Cash peyar (e.g. Veetu cash / Hand cash)":"Bank peyar (SBI, HDFC, Indian Bank...)"},
-  {k:"bal",l:"Opening balance (₹) — varavu-la add panna '+ Add' use pannunga",t:"number"},
+  {k:"bal",l:isNew?"Thogai (₹)":"Current Balance (₹)",t:"number"},
+  ...(isNew?[{k:"addInc",l:"Intha thogai Varavu-la seranuma?",t:"chips",o:[["yes","💼 Aama, Varavu-la serkka"],["no","🏦 Illa, Opening balance matum"]]}]:[]),
   {k:"w",l:v=>v.kind==="cash"?"Yaaroda cash?":"Yaaroda bank?",t:"chips",o:v=>v.kind==="cash"?WHO():M4()}
 ];
 const TTL={acc:"Account",exp:"Selavu",sav:"Savings",inc:"Varavu",goals:"Goal",loans:"Loan"};
-function form(c,e0,def){const isNew=!e0,e=e0||{d:today(),w:me()||"a",...def};
-  modal((isNew?"Puthu ":"Edit ")+TTL[c],FLD[c]().map(f=>({...f,v:c==="acc"&&f.k==="bal"&&e0?accBal(e0):e[f.k]})),o=>{const net=c==="acc"&&e0?accBal({...e,bal:0}):0;Object.assign(e,o);if(c==="acc"){if(e0)e.bal=o.bal-net;if(!e.name)e.name=e.kind==="cash"?"Cash":"Bank"}if(isNew)S[c].push(e)},isNew?null:()=>{S[c]=S[c].filter(x=>x!==e)})}
+function form(c,e0,def){
+  const isNew=!e0,e=e0||{d:today(),w:me()||"a",...def};
+  const fList=c==="acc"?FLD.acc(isNew):FLD[c]();
+  modal((isNew?"Puthu ":"Edit ")+TTL[c],fList.map(f=>({...f,v:c==="acc"&&f.k==="bal"&&e0?accBal(e0):e[f.k]})),o=>{
+    const net=c==="acc"&&e0?accBal({...e,bal:0}):0;
+    const addAsInc=c==="acc"&&isNew&&o.addInc==="yes"&&o.bal>0;
+    const initAmt=o.bal;
+    delete o.addInc;
+    if(c==="exp"&&!isNew&&e.loanId&&e.loanPaid){
+      revertLoanDeduction(e.loanId,e.loanPaid);
+      e.loanPaid=0;
+    }
+    Object.assign(e,o);
+    if(c==="exp"){
+      if(o.cat===LOAN_CAT&&o.loanId){
+        e.loanPaid=applyLoanDeduction(o.loanId,o.amt);
+      }else{
+        delete e.loanId;delete e.loanPaid;
+      }
+    }
+    if(c==="acc"){
+      if(e0)e.bal=o.bal-net;
+      if(!e.name)e.name=e.kind==="cash"?"Cash":"Bank";
+      if(isNew){
+        if(!e.id)e.id="a"+Date.now()+Math.floor(Math.random()*999);
+        if(addAsInc){
+          e.bal=0;
+          S.inc.push({amt:initAmt,w:e.w,type:"💵 Extra income",ac:String(e.id),n:e.name,d:today()});
+        }
+      }
+    }
+    if(isNew)S[c].push(e);
+  },isNew?null:()=>{
+    if(c==="exp"&&e.loanId&&e.loanPaid)revertLoanDeduction(e.loanId,e.loanPaid);
+    S[c]=S[c].filter(x=>x!==e);
+  });
+}
 
 function settings(){
   const m=document.createElement("div");m.className="modal";
@@ -333,7 +376,7 @@ function settings(){
         <div style="flex:1"><label>Category Name</label><input id="cname" placeholder="e.g. Snacks / Petrol" style="margin-bottom:0"></div>
         <button type="button" id="cadd" style="padding:11px 14px">+ Add</button>
       </div>
-      <div class="chips" style="margin-top:12px">${cats.map((c,i)=>`<span class="cat-tag">${esc(c)} <b data-cdel="${i}" title="Remove">✕</b></span>`).join("")}</div>
+      <div class="chips" style="margin-top:12px">${cats.map((c,i)=>`<span class="cat-tag">${esc(c)} ${c===LOAN_CAT?"":`<b data-cdel="${i}" title="Remove">✕</b>`}</span>`).join("")}</div>
     </div>`;
     m.querySelector("#sx").onclick=()=>m.remove();
     m.querySelector("#sok").onclick=()=>{
@@ -372,8 +415,7 @@ const catBars=(E,key="cat")=>{const t={};E.forEach(e=>{const k=e[key]||"Other";t
 
 function home(){
   const I=income(mon),E=inM(S.exp,mon),sp=sum(E),sv=sum(inM(S.sav,mon)),em=emi();
-  const paidEmi=sum(E.filter(e=>e.isEmi)),remEmi=Math.max(0,em-paidEmi);
-  const left=I-sp-remEmi-sv,by=k=>sum(E.filter(e=>e.w===k));
+  const left=I-sp-sv,by=k=>sum(E.filter(e=>e.w===k));
   const pRows=WHO().map(([k,n])=>{
     const v=incOf(k,mon),s=by(k),b=v-s;
     return `<tr><td><b>${esc(n)}</b></td><td>${inr(v)}</td><td>${inr(s)}</td><td class="amt ${b<0?"neg":"pos"}">${inr(b)}</td></tr>`;
@@ -382,8 +424,8 @@ function home(){
   const bankTot=S.acc.filter(a=>a.kind!=="cash").reduce((s,a)=>s+accBal(a),0);
   const ef=emSaved();
   return `<div class="hero"><div class="mute">${monName(mon)} — meedham</div><div class="big">${inr(left)}</div>
-  <div class="bar"><i style="width:${pct(sp+remEmi+sv,I)}%"></i></div>
-  <div class="stats"><div>Varumanam<b>${inr(I)}</b></div><div>Selavu<b>${inr(sp)}</b></div><div>Savings<b>${inr(sv)}</b></div><div>Baaki EMI<b>${inr(remEmi)}</b></div></div></div>
+  <div class="bar"><i style="width:${pct(sp+sv,I)}%"></i></div>
+  <div class="stats"><div>Varumanam<b>${inr(I)}</b></div><div>Selavu<b>${inr(sp)}</b></div><div>Savings<b>${inr(sv)}</b></div><div>Monthly EMI<b>${inr(em)}</b></div></div></div>
   <div class="qa"><button data-q="exp">🧾 Selavu</button><button data-q="inc">💼 Varavu</button><button data-q="sav">💰 Savings</button></div>
   <div class="card"><table class="ptbl"><thead><tr><th>Name</th><th>Varavu</th><th>Selavu</th><th>Balance</th></tr></thead><tbody>${pRows}</tbody></table>
   <div class="mute" style="text-align:center;margin-top:8px">Savings rate: <b>${pct(sv,I)}%</b> of income</div></div>
@@ -441,7 +483,7 @@ function goals(){return `<h2 style="margin-top:6px">Goals 🎯</h2>`+(S.goals.ma
   <button class="sm" data-gs="${i}">+ Save pannu</button> <button class="ghost sm" data-edit="goals:${esc(g.id)}">Edit</button></div>`}).join("")||`<div class="card mute">Mobile, AC, car, vacation — goal add pannunga.</div>`)}
 
 function loans(){const tot=S.loans.reduce((s,l)=>s+(+l.out||0),0);
-  return `<div class="card"><div class="three" style="grid-template-columns:1fr 1fr"><div><span class="mute">Mothha kadan</span><b>${inr(tot)}</b></div><div><span class="mute">Maasa EMI</span><b>${inr(emi())}</b></div></div></div>`+
+  return `<div class="card"><div class="three" style="grid-template-columns:1fr 1fr"><div><span class="mute">Mothha kadan</span><b>${inr(tot)}</b></div><div><span class="mute">Monthly EMI</span><b>${inr(emi())}</b></div></div></div>`+
   (S.loans.map((l,i)=>{const o=l.orig||l.out;return `<div class="card"><div class="row"><b>${esc(l.name)}</b><span class="pill">${l.rate||0}%</span></div>
   <div class="bar"><i style="width:${pct(o-l.out,o)}%"></i></div><div class="row mute"><span>Baaki ${inr(l.out)}</span><span>EMI ${inr(l.emi)}</span></div>
   <button class="sm" data-lp="${i}">EMI kattinen</button> <button class="ghost sm" data-lx="${i}">Extra pay</button> <button class="ghost sm" data-edit="loans:${esc(l.id)}">Edit</button></div>`}).join("")||`<div class="card mute">Loan illa-na super! Irundha add pannunga.</div>`)}
@@ -652,11 +694,8 @@ function wire(){
       ...ACCF("Entha Account / Cash-la less aaganum?"),
       {k:"d",l:"Date",t:"date",v:today()}
     ],o=>{
-      if(!l.orig)l.orig=l.out;
-      const interest=l.out*(l.rate||0)/1200;
-      const principalPaid=Math.max(0,o.amt-interest);
-      l.out=Math.max(0,Math.round(l.out-principalPaid));
-      S.exp.push({amt:o.amt,w:o.w,cat:"🏦 Loan EMI",ac:o.ac,n:l.name+" (EMI)",d:o.d,isEmi:true});
+      const paid=applyLoanDeduction(l.id,o.amt);
+      S.exp.push({amt:o.amt,w:o.w,cat:LOAN_CAT,loanId:String(l.id),loanPaid:paid,ac:o.ac,n:l.name+" (EMI)",d:o.d});
     });
   });
   all("[data-lx]",b=>b.onclick=()=>{
@@ -667,9 +706,8 @@ function wire(){
       ...ACCF("Entha Account / Cash-la less aaganum?"),
       {k:"d",l:"Date",t:"date",v:today()}
     ],o=>{
-      if(!l.orig)l.orig=l.out;
-      l.out=Math.max(0,l.out-o.amt);
-      S.exp.push({amt:o.amt,w:o.w,cat:"🏦 Loan Extra",ac:o.ac,n:l.name+" (Extra pay)",d:o.d});
+      const paid=applyLoanDeduction(l.id,o.amt);
+      S.exp.push({amt:o.amt,w:o.w,cat:LOAN_CAT,loanId:String(l.id),loanPaid:paid,ac:o.ac,n:l.name+" (Extra pay)",d:o.d});
     });
   });
   all("[data-exp]",b=>b.onclick=()=>exportCSV());
