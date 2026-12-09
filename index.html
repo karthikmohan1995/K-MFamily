@@ -371,7 +371,9 @@ const byDate=a=>a.slice().sort((x,y)=>(y.d||"").localeCompare(x.d||"")||String(y
 const catBars=(E,key="cat")=>{const t={};E.forEach(e=>{const k=e[key]||"Other";t[k]=(t[k]||0)+e.amt});const tot=sum(E);return Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div><div class="row"><span>${esc(c)}</span><span class="amt">${inr(v)}</span></div><div class="bar"><i style="width:${pct(v,tot)}%"></i></div></div>`).join("")};
 
 function home(){
-  const I=income(mon),E=inM(S.exp,mon),sp=sum(E),sv=sum(inM(S.sav,mon)),em=emi(),left=I-sp-em-sv,by=k=>sum(E.filter(e=>e.w===k));
+  const I=income(mon),E=inM(S.exp,mon),sp=sum(E),sv=sum(inM(S.sav,mon)),em=emi();
+  const paidEmi=sum(E.filter(e=>e.isEmi)),remEmi=Math.max(0,em-paidEmi);
+  const left=I-sp-remEmi-sv,by=k=>sum(E.filter(e=>e.w===k));
   const pRows=WHO().map(([k,n])=>{
     const v=incOf(k,mon),s=by(k),b=v-s;
     return `<tr><td><b>${esc(n)}</b></td><td>${inr(v)}</td><td>${inr(s)}</td><td class="amt ${b<0?"neg":"pos"}">${inr(b)}</td></tr>`;
@@ -380,8 +382,8 @@ function home(){
   const bankTot=S.acc.filter(a=>a.kind!=="cash").reduce((s,a)=>s+accBal(a),0);
   const ef=emSaved();
   return `<div class="hero"><div class="mute">${monName(mon)} — meedham</div><div class="big">${inr(left)}</div>
-  <div class="bar"><i style="width:${pct(sp+em+sv,I)}%"></i></div>
-  <div class="stats"><div>Varumanam<b>${inr(I)}</b></div><div>Selavu<b>${inr(sp)}</b></div><div>Savings<b>${inr(sv)}</b></div><div>EMI<b>${inr(em)}</b></div></div></div>
+  <div class="bar"><i style="width:${pct(sp+remEmi+sv,I)}%"></i></div>
+  <div class="stats"><div>Varumanam<b>${inr(I)}</b></div><div>Selavu<b>${inr(sp)}</b></div><div>Savings<b>${inr(sv)}</b></div><div>Baaki EMI<b>${inr(remEmi)}</b></div></div></div>
   <div class="qa"><button data-q="exp">🧾 Selavu</button><button data-q="inc">💼 Varavu</button><button data-q="sav">💰 Savings</button></div>
   <div class="card"><table class="ptbl"><thead><tr><th>Name</th><th>Varavu</th><th>Selavu</th><th>Balance</th></tr></thead><tbody>${pRows}</tbody></table>
   <div class="mute" style="text-align:center;margin-top:8px">Savings rate: <b>${pct(sv,I)}%</b> of income</div></div>
@@ -527,7 +529,6 @@ function repTab(){
   const E=items.filter(x=>x._c==="exp"),N=items.filter(x=>x._c==="inc"),V=items.filter(x=>x._c==="sav");
   const te=sum(E),tn=sum(N),tv=sum(V),net=tn-te;
 
-  // Dynamic category options based on rType
   const allCatSet=new Set([
     ...(rType==="all"||rType==="exp"?[...getCats(),...S.exp.map(x=>x.cat)]:[]),
     ...(rType==="all"||rType==="inc"?[...INCS,...S.inc.map(x=>x.type)]:[]),
@@ -643,8 +644,34 @@ function wire(){
   all("[data-acadd]",b=>b.onclick=e=>{e.stopPropagation();const a=accObj(b.dataset.acadd);if(a)form("inc",null,{w:a.w||"a",ac:String(a.id)})});
   all("[data-edit]",b=>b.onclick=()=>{const[c,id]=b.dataset.edit.split(":");const x=S[c].find(i=>String(i.id)===id);if(x)form(c,x)});
   all("[data-gs]",b=>b.onclick=()=>modal("Goal-ku save",[{k:"a",l:"Thogai (₹)",t:"number",req:1}],o=>{S.goals[+b.dataset.gs].saved+=o.a}));
-  all("[data-lp]",b=>b.onclick=()=>{const l=S.loans[+b.dataset.lp];if(!l.orig)l.orig=l.out;l.out=Math.max(0,l.out-Math.max(0,l.emi-l.out*(l.rate||0)/1200));save();render()});
-  all("[data-lx]",b=>b.onclick=()=>modal("Extra payment",[{k:"a",l:"Thogai (₹)",t:"number",req:1}],o=>{const l=S.loans[+b.dataset.lx];if(!l.orig)l.orig=l.out;l.out=Math.max(0,l.out-o.a)}));
+  all("[data-lp]",b=>b.onclick=()=>{
+    const l=S.loans[+b.dataset.lp];
+    modal("EMI Pay — "+esc(l.name),[
+      {k:"amt",l:"EMI Thogai (₹)",t:"number",v:l.emi||"",req:1},
+      {k:"w",l:"Yaar pay pannathu?",t:"chips",o:WHO(),v:me()||"a"},
+      ...ACCF("Entha Account / Cash-la less aaganum?"),
+      {k:"d",l:"Date",t:"date",v:today()}
+    ],o=>{
+      if(!l.orig)l.orig=l.out;
+      const interest=l.out*(l.rate||0)/1200;
+      const principalPaid=Math.max(0,o.amt-interest);
+      l.out=Math.max(0,Math.round(l.out-principalPaid));
+      S.exp.push({amt:o.amt,w:o.w,cat:"🏦 Loan EMI",ac:o.ac,n:l.name+" (EMI)",d:o.d,isEmi:true});
+    });
+  });
+  all("[data-lx]",b=>b.onclick=()=>{
+    const l=S.loans[+b.dataset.lx];
+    modal("Extra Payment — "+esc(l.name),[
+      {k:"amt",l:"Extra Thogai (₹)",t:"number",req:1},
+      {k:"w",l:"Yaar pay pannathu?",t:"chips",o:WHO(),v:me()||"a"},
+      ...ACCF("Entha Account / Cash-la less aaganum?"),
+      {k:"d",l:"Date",t:"date",v:today()}
+    ],o=>{
+      if(!l.orig)l.orig=l.out;
+      l.out=Math.max(0,l.out-o.amt);
+      S.exp.push({amt:o.amt,w:o.w,cat:"🏦 Loan Extra",ac:o.ac,n:l.name+" (Extra pay)",d:o.d});
+    });
+  });
   all("[data-exp]",b=>b.onclick=()=>exportCSV());
   const rs=$("#rs");if(rs)rs.onclick=()=>{if(!rs.dataset.s){rs.dataset.s=1;rs.textContent="Uruthiya? Marubadi tap";return}resetAll()};
 }
