@@ -34,8 +34,9 @@ body{
   color:var(--ink);
   font:400 14.5px/1.5 "Plus Jakarta Sans","Noto Sans Tamil",system-ui,sans-serif;
   -webkit-tap-highlight-color:transparent;
+  overflow-x:hidden;
 }
-#app{max-width:480px;margin:0 auto;padding:14px 16px 125px}
+#app{max-width:480px;margin:0 auto;padding:14px 16px 96px}
 h2{font-size:15.5px;font-weight:700;margin:20px 0 10px;letter-spacing:-.2px;color:#d1fae5}
 h1{font-size:24px;margin:4px 0}
 .mute{color:var(--mute);font-size:12.5px}
@@ -96,6 +97,17 @@ h1{font-size:24px;margin:4px 0}
 }
 .lux-stats b{display:block;font-size:12.5px;color:var(--gold);margin-top:2px}
 
+/* Daily Suggestion Card */
+.daily-ai{
+  background:linear-gradient(145deg,rgba(18,54,40,.9),rgba(9,28,20,.95));
+  border:1px solid rgba(229,193,108,.38);
+  border-radius:20px;padding:13px 15px;margin-bottom:13px;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;
+}
+.daily-ai-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.daily-ai-tag{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.4px;text-transform:uppercase;display:flex;align-items:center;gap:5px}
+.daily-ai-txt{font-size:13px;color:#ecfdf5;line-height:1.45}
+
 /* Quick Actions (4 Glass Tiles) */
 .qa4{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px}
 .qa4 button{
@@ -129,31 +141,81 @@ input,select{
 }
 label{font-size:12px;color:var(--mute);display:block;font-weight:500}
 
-/* Bottom Floating Glass Nav */
-nav{
-  position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));
-  max-width:460px;margin:0 auto;
-  background:rgba(8,26,19,.92);border:1px solid var(--line-strong);
-  border-radius:24px;z-index:5;backdrop-filter:blur(18px);
-  box-shadow:0 10px 30px rgba(0,0,0,.65);
+/* Left-Side Collapsible Dock (Swipe-to-Reveal + Auto-Hide) */
+.nav-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.48);
+  z-index:14;backdrop-filter:blur(2px);
+  opacity:0;pointer-events:none;transition:opacity .22s ease;
 }
-nav div{display:flex;padding:4px}
-nav button{
-  flex:1;background:none;color:var(--mute);border-radius:18px;
-  padding:7px 1px;font-size:10px;font-weight:600;white-space:nowrap;
-  display:flex;flex-direction:column;align-items:center;gap:2px;
+.nav-bg.open{opacity:1;pointer-events:auto}
+
+.left-dock{
+  position:fixed;
+  left:max(10px,calc(50% - 232px));
+  bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  width:168px;
+  background:rgba(7,24,18,.95);
+  border:1px solid var(--line-strong);
+  border-radius:24px;
+  padding:8px;
+  z-index:15;
+  backdrop-filter:blur(20px);
+  box-shadow:0 16px 40px rgba(0,0,0,.78),inset 0 1px 0 rgba(167,243,208,.16);
+  display:flex;flex-direction:column;gap:4px;
+  transform:translateX(-125%);
+  transition:transform .26s cubic-bezier(.22,1,.36,1);
 }
-nav button span.nico{
-  width:28px;height:28px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:15px;
+.left-dock.open{transform:translateX(0)}
+.dock-hdr{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:4px 6px 6px;border-bottom:1px solid var(--line);margin-bottom:2px;
+  font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.5px;
 }
-nav button.on{color:var(--em)}
-nav button.on span.nico{background:rgba(38,224,155,.16);border:1px solid rgba(38,224,155,.35);box-shadow:0 0 12px rgba(38,224,155,.25)}
+.dock-close{
+  background:rgba(255,255,255,.06);color:var(--mute);
+  padding:3px 7px;border-radius:8px;font-size:11px;font-weight:700;
+}
+.left-dock button.ditem{
+  width:100%;background:transparent;color:var(--ink);
+  border-radius:14px;padding:8px 10px;font-size:13px;font-weight:600;
+  display:flex;align-items:center;gap:10px;text-align:left;
+}
+.left-dock button.ditem span.nico{
+  width:28px;height:28px;border-radius:10px;
+  background:rgba(255,255,255,.05);
+  display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;
+}
+.left-dock button.ditem.on{
+  background:linear-gradient(135deg,rgba(38,224,155,.22),rgba(13,138,92,.28));
+  color:var(--em);border:1px solid rgba(38,224,155,.35);
+}
+.left-dock button.ditem.on span.nico{
+  background:var(--em);color:#031a11;
+}
+
+.edge-handle{
+  position:fixed;
+  left:0;
+  bottom:calc(88px + env(safe-area-inset-bottom,0px));
+  width:22px;height:76px;
+  border-radius:0 16px 16px 0;
+  background:linear-gradient(180deg,rgba(16,52,38,.94),rgba(8,28,20,.96));
+  border:1px solid var(--line-strong);border-left:0;
+  color:var(--em);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:0;z-index:12;
+  box-shadow:4px 4px 18px rgba(0,0,0,.55);
+  transition:opacity .2s ease,transform .2s ease;
+}
+.edge-handle.hide{opacity:0;pointer-events:none;transform:translateX(-100%)}
+.edge-handle span{font-size:15px;font-weight:800;line-height:1}
+.edge-handle small{font-size:8px;letter-spacing:.3px;color:var(--gold);writing-mode:vertical-rl;text-orientation:upright}
 
 .fab{
-  position:fixed;right:max(16px,calc(50% - 224px));bottom:calc(78px + env(safe-area-inset-bottom,0px));
+  position:fixed;right:max(16px,calc(50% - 224px));bottom:calc(22px + env(safe-area-inset-bottom,0px));
   width:54px;height:54px;border-radius:50%;font-size:28px;padding:0;
   background:linear-gradient(135deg,var(--gold),#c49433);color:#061a12;
-  box-shadow:0 6px 22px rgba(229,193,108,.38);z-index:6;font-weight:800;
+  box-shadow:0 6px 22px rgba(229,193,108,.38);z-index:10;font-weight:800;
 }
 
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 12px}
@@ -179,6 +241,26 @@ nav button.on span.nico{background:rgba(38,224,155,.16);border:1px solid rgba(38
 .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .key{background:rgba(15,43,32,.8);color:var(--ink);border:1px solid var(--line);font-size:20px;padding:14px 0}
 .key.op{color:var(--em);background:rgba(38,224,155,.12)}.key.eq{background:var(--em);color:#031a11}
+
+/* AI Chat UI */
+.chat-box{
+  display:flex;flex-direction:column;gap:10px;
+  max-height:360px;overflow-y:auto;padding:4px 2px 8px;margin-bottom:10px;
+}
+.msg{max-width:88%;padding:11px 14px;border-radius:18px;font-size:13.5px;line-height:1.45}
+.msg.ai{
+  align-self:flex-start;
+  background:rgba(15,43,32,.88);border:1px solid var(--line);color:#ecfdf5;
+  border-bottom-left-radius:5px;
+}
+.msg.user{
+  align-self:flex-end;
+  background:linear-gradient(135deg,var(--em),#14b87a);color:#031a11;font-weight:600;
+  border-bottom-right-radius:5px;
+}
+.chat-bar{display:flex;gap:8px;align-items:center}
+.chat-bar input{margin:0;flex:1;padding:11px 13px;border-radius:16px}
+.chat-bar button{padding:11px 15px;border-radius:16px;white-space:nowrap}
 
 /* Person 5-Col Table (Name | Varavu | Selavu | Savings | Bal) */
 .ptbl{width:100%;border-collapse:collapse;font-size:11.5px}
@@ -426,6 +508,9 @@ const me=()=>{try{return localStorage.getItem("kudumbam.me")}catch(e){return nul
 
 let S=null,tab="home",P=null,R=emptyR(),synced={},ready=false,L0=fix(load()),flt="all",iflt="all",acflt="all",ctab="c",ce="",asked=false;
 let locked=true,booted=false,idleTimer=null,lastActive=Date.now();
+let navOpen=true; // Starts visible on open, hides immediately when an option is clicked
+let chatMsgs=[];
+
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let mon=today().slice(0,7);
 let rf=today().slice(0,7)+"-01",rt=today(),rType="all",rWho="all",rCat="all",rAcc="all";
@@ -459,6 +544,143 @@ function applyLoanDeduction(loanId,amt){
 function revertLoanDeduction(loanId,paidAmt){
   const l=S.loans.find(x=>String(x.id)===String(loanId));
   if(l&&paidAmt)l.out=Math.round((l.out||0)+paidAmt);
+}
+
+/* ---------- Daily Smart Suggestion + Interactive AI Engine ---------- */
+function getDailySuggestion(){
+  const curM=today().slice(0,7);
+  const I=income(curM),E=inM(S.exp,curM),SV=inM(S.sav,curM);
+  const sp=sum(E),sv=sum(SV),em=emi(),left=I-sp-sv;
+  const dNow=new Date();
+  const daysInM=new Date(dNow.getFullYear(),dNow.getMonth()+1,0).getDate();
+  const remDays=Math.max(1,daysInM-dNow.getDate()+1);
+  const dailySafe=Math.max(0,Math.round(left/remDays));
+  const eRoom=Math.max(0,S.et-emSaved());
+  const hiLoan=S.loans.filter(l=>l.out>0).sort((a,b)=>b.rate-a.rate)[0];
+  const cashTot=S.acc.filter(a=>a.kind==="cash").reduce((s,a)=>s+accBal(a),0);
+  const bankTot=S.acc.filter(a=>a.kind!=="cash").reduce((s,a)=>s+accBal(a),0);
+
+  const pool=[];
+  pool.push(`Intha maasam meedham <b>${inr(left)}</b> iruku. Meedhi ${remDays} naal-ku oru naalaiku <b>${inr(dailySafe)}</b>-kulla selavu panna month end super-a balance aagum.`);
+  if(E.length){
+    const cMap={};E.forEach(e=>cMap[e.cat]=(cMap[e.cat]||0)+e.amt);
+    const [topC,topV]=Object.entries(cMap).sort((a,b)=>b[1]-a[1])[0];
+    pool.push(`Intha maasam adhigama selavu aanathu <b>${esc(topC)}</b> (${inr(topV)} — mothha selavula ${pct(topV,sp)}%). Next week ithula konjam control panna savings innum yerum.`);
+  }
+  if(eRoom>0){
+    const step=Math.max(500,Math.round((I-em)*0.12));
+    pool.push(`🛡️ Emergency fund target reach panna innum <b>${inr(eRoom)}</b> venum. Maasam ${inr(step)} eduthu vacha ~${Math.ceil(eRoom/step)} maasathula full safety net ready aagidum.`);
+  }
+  if(hiLoan){
+    pool.push(`🏦 Unga <b>${esc(hiLoan.name)}</b>-la baaki ${inr(hiLoan.out)} (${hiLoan.rate||0}% interest) iruku. Extra panam kidaicha ithula konjam extra pay panna interest micham aagum.`);
+  }
+  if(cashTot+bankTot>0){
+    pool.push(`💰 Ippo unga Bank-la <b>${inr(bankTot)}</b>, Cash-la <b>${inr(cashTot)}</b> iruku. Periya selavugalukku Bank use panni chinna selavukku Cash limit vechukonga.`);
+  }
+  const savRate=pct(sv,I);
+  pool.push(savRate>=20
+    ? `🌟 Super! Intha maasam varumanathula <b>${savRate}%</b> (${inr(sv)}) save pannirukeenga. Itha Gold, SIP illa Emergency fund-la continue pannunga.`
+    : `🎯 Intha maasam savings rate <b>${savRate}%</b> (${inr(sv)}). 20% target (${inr(I*0.2)}) reach panna innum ${inr(Math.max(0,I*0.2-sv))} save panna pothum.`
+  );
+
+  const daySeed=Math.floor(Date.now()/86400000);
+  return pool[daySeed%pool.length];
+}
+
+function answerAI(qRaw){
+  const q=String(qRaw||"").trim().toLowerCase();
+  const curM=mon;
+  const I=income(curM),E=inM(S.exp,curM),SV=inM(S.sav,curM),INC=inM(S.inc,curM);
+  const sp=sum(E),sv=sum(SV),em=emi(),left=I-sp-sv;
+
+  // 1. Today / Yesterday check
+  if(q.includes("inniku")||q.includes("today")||q.includes("indru")){
+    const td=today();
+    const te=S.exp.filter(x=>x.d===td),ti=S.inc.filter(x=>x.d===td),ts=S.sav.filter(x=>x.d===td);
+    if(!te.length&&!ti.length&&!ts.length)return `Inniku (${td}) innum entha entry-um podala. Keezha <b>+</b> press panni add pannunga!`;
+    return `<b>Inniku (${td}) Kanakku:</b><br>• Selavu: <b>${inr(sum(te))}</b> (${te.length} entries)<br>• Varavu: <b>${inr(sum(ti))}</b><br>• Savings: <b>${inr(sum(ts))}</b>`+
+      (te.length?`<br><br><b>Latest:</b> `+te.slice(-3).map(x=>`${esc(x.n||x.cat)} (${inr(x.amt)})`).join(", "):"");
+  }
+  if(q.includes("nethu")||q.includes("yesterday")){
+    const d=new Date();d.setDate(d.getDate()-1);const yd=ds(d);
+    const te=S.exp.filter(x=>x.d===yd);
+    return te.length?`Nethu (${yd}) mothham <b>${inr(sum(te))}</b> selavu aagiruku (${te.map(x=>`${esc(x.n||x.cat)}: ${inr(x.amt)}`).join(", ")}).`:`Nethu (${yd}) selavu entries ethuvum illa.`;
+  }
+
+  // 2. Person-specific check
+  const people=[["a",S.a],["b",S.b],["c",S.c||"Appa"],["d",S.d||"Amma"],["f","Veedu"]];
+  for(const [k,nm] of people){
+    if(nm&&q.includes(nm.toLowerCase())){
+      const v=incOf(k,curM),s=sum(E.filter(x=>x.w===k)),svk=sum(SV.filter(x=>x.w===k)),b=v-s-svk;
+      const pExp=E.filter(x=>x.w===k);
+      let topTxt="";
+      if(pExp.length){
+        const m={};pExp.forEach(x=>m[x.cat]=(m[x.cat]||0)+x.amt);
+        const [tc,tv]=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];
+        topTxt=`<br>• Adhigam selavu: <b>${esc(tc)}</b> (${inr(tv)})`;
+      }
+      return `<b>${esc(nm)} (${monName(curM)}):</b><br>• Varavu: <b>${inr(v)}</b><br>• Selavu: <b>${inr(s)}</b><br>• Savings: <b>${inr(svk)}</b><br>• Meedham Bal: <b>${inr(b)}</b>${topTxt}`;
+    }
+  }
+
+  // 3. Specific category or brand search (e.g., chicken, fish, netflix, swiggy, petrol, groceries, gold, chit)
+  const stopWords=new Set(["evlo","evalo","selavu","varavu","savings","intha","maasam","month","total","enna","epdi","iruku","irukku","pannanga","paniruka","panirukom","panalam","pannalam","sollu","kaatu","kattu","details","status","amount","panam"]);
+  const words=q.split(/[\s,?.!]+/).filter(w=>w.length>=3&&!stopWords.has(w));
+  if(words.length){
+    const matchExp=E.filter(x=>words.some(w=>(String(x.cat)+" "+String(x.n)).toLowerCase().includes(w)));
+    const matchSav=SV.filter(x=>words.some(w=>(String(x.type)+" "+String(x.n)).toLowerCase().includes(w)));
+    if(matchExp.length||matchSav.length){
+      let out="";
+      if(matchExp.length){
+        out+=`<b>${monName(curM)} Selavu match:</b> <b>${inr(sum(matchExp))}</b> (${matchExp.length} entries)<br>`+
+          matchExp.slice(-4).map(x=>`• ${esc(x.n||x.cat)} — ${inr(x.amt)} (${esc(who(x.w))}, ${x.d})`).join("<br>");
+      }
+      if(matchSav.length){
+        out+=(out?"<br><br>":"")+`<b>${monName(curM)} Savings match:</b> <b>${inr(sum(matchSav))}</b> (${matchSav.length} entries)<br>`+
+          matchSav.slice(-4).map(x=>`• ${esc(x.n||x.type)} — ${inr(x.amt)} (${esc(who(x.w))}, ${x.d})`).join("<br>");
+      }
+      return out;
+    }
+  }
+
+  // 4. Bank & Cash balances
+  if(q.includes("bank")||q.includes("cash")||q.includes("account")||q.includes("balance")||q.includes("panam")){
+    if(!S.acc.length)return "Innum Bank / Cash accounts add pannala. Left menu-la <b>Bank/Cash</b> poitu add pannunga!";
+    const lines=S.acc.map(a=>`• ${a.kind==="cash"?"💵":"🏦"} <b>${esc(a.name)}</b> (${esc(who(a.w))}): <b>${inr(accBal(a))}</b>`).join("<br>");
+    const tot=S.acc.reduce((s,a)=>s+accBal(a),0);
+    return `<b>Unga Bank & Cash Balance:</b><br>${lines}<br><br>Mothha iruppu: <b>${inr(tot)}</b>`;
+  }
+
+  // 5. Loans & EMI
+  if(q.includes("loan")||q.includes("emi")||q.includes("kadan")){
+    if(!S.loans.length)return "Super! Ippo entha loan-um illa 🎉";
+    const lines=S.loans.map(l=>`• <b>${esc(l.name)}</b>: Baaki <b>${inr(l.out)}</b> | EMI ${inr(l.emi)} (${l.rate||0}%)`).join("<br>");
+    const tot=S.loans.reduce((s,l)=>s+(+l.out||0),0);
+    return `<b>Loans & EMI Status:</b><br>${lines}<br><br>Mothha kadan baaki: <b>${inr(tot)}</b> | Monthly EMI: <b>${inr(emi())}</b>`;
+  }
+
+  // 6. Savings & Emergency Fund
+  if(q.includes("saving")||q.includes("emergency")||q.includes("gold")||q.includes("chit")||q.includes("sip")){
+    const ef=emSaved();
+    return `<b>Savings & Safety Status:</b><br>• Intha maasam Savings: <b>${inr(sv)}</b> (${pct(sv,I)}% of income)<br>• Mothha Savings (All time): <b>${inr(sum(S.sav))}</b><br>• 🛡️ Emergency Fund: <b>${inr(ef)}</b>`+(S.et?` / ${inr(S.et)} (${pct(ef,S.et)}%)`:"");
+  }
+
+  // 7. Spending / Category breakdown / Daily safe spend
+  if(q.includes("selavu")||q.includes("spend")||q.includes("category")||q.includes("adhigam")||q.includes("naalaiku")||q.includes("budget")){
+    const cMap={};E.forEach(e=>cMap[e.cat]=(cMap[e.cat]||0)+e.amt);
+    const top3=Object.entries(cMap).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c,v])=>`• ${esc(c)}: <b>${inr(v)}</b> (${pct(v,sp)}%)`).join("<br>");
+    const dNow=new Date(),daysInM=new Date(dNow.getFullYear(),dNow.getMonth()+1,0).getDate();
+    const remDays=Math.max(1,daysInM-dNow.getDate()+1);
+    return `<b>${monName(curM)} Selavu Summary:</b><br>• Mothha Selavu: <b>${inr(sp)}</b><br>• Meedham Balance: <b>${inr(left)}</b><br>• Safe daily limit (meedhi ${remDays} naal): <b>${inr(Math.max(0,left/remDays))}/day</b>`+(top3?`<br><br><b>Top Categories:</b><br>${top3}`:"");
+  }
+
+  // 8. Income / Varavu
+  if(q.includes("varavu")||q.includes("income")||q.includes("salary")||q.includes("sambalam")){
+    return `<b>${monName(curM)} Varavu:</b><br>• Maasa Sambalam: <b>${inr(base())}</b><br>• Extra Varavu entries: <b>${inr(sum(INC))}</b> (${INC.length} entries)<br>• Mothha Varavu: <b>${inr(I)}</b>`;
+  }
+
+  // Default full smart overview
+  return `<b>${monName(curM)} Quick Snapshot:</b><br>• Varavu: <b>${inr(I)}</b> | Selavu: <b>${inr(sp)}</b> | Savings: <b>${inr(sv)}</b><br>• Meedham: <b>${inr(left)}</b><br><br>💡 <b>Suggestion:</b> ${getDailySuggestion()}<br><br><span class="mute">Tip: Specific-a oru peyar (e.g. "${esc(S.a)}"), item ("Chicken", "Netflix"), "Bank", illa "Loan" nu ketta exact kanakku solluven!</span>`;
 }
 
 /* ---------- PIN Lock + 1-Min Auto-Lock ---------- */
@@ -509,6 +731,33 @@ function showPin(){
     });
   };
   drawPin();
+}
+
+/* ---------- Left-Edge Swipe Gesture ---------- */
+let sx=0,sy=0,sIgnore=false;
+window.addEventListener("touchstart",e=>{
+  const t=e.touches[0];
+  sx=t.clientX;sy=t.clientY;
+  sIgnore=!!(document.querySelector(".modal")||e.target.closest(".chips,input,select"));
+},{passive:true});
+
+window.addEventListener("touchend",e=>{
+  if(locked||sIgnore||!e.changedTouches.length)return;
+  const t=e.changedTouches[0];
+  const dx=t.clientX-sx,dy=t.clientY-sy;
+  if(!navOpen && dx>52 && Math.abs(dx)>Math.abs(dy)*1.5){
+    setNav(true);
+  }else if(navOpen && dx<-42 && Math.abs(dx)>Math.abs(dy)*1.3){
+    setNav(false);
+  }
+},{passive:true});
+
+function setNav(open){
+  navOpen=open;
+  const d=$("#left-dock"),bg=$("#nav-bg"),h=$("#edge-handle");
+  if(d)d.classList.toggle("open",open);
+  if(bg)bg.classList.toggle("open",open);
+  if(h)h.classList.toggle("hide",open);
 }
 
 /* ---------- save + Firebase Realtime sync ---------- */
@@ -865,6 +1114,14 @@ function home(){
     </div>
   </div>
 
+  <div class="daily-ai" data-tab="ai">
+    <div class="daily-ai-hdr">
+      <span class="daily-ai-tag">✨ Today's AI Suggestion</span>
+      <span class="pill">Ask AI ›</span>
+    </div>
+    <div class="daily-ai-txt">${getDailySuggestion()}</div>
+  </div>
+
   <div class="qa4">
     <button data-q="exp"><span class="qico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12l7-7 7 7"/></svg></span>Selavu</button>
     <button data-q="inc"><span class="qico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7 7 7-7"/></svg></span>Varavu</button>
@@ -936,17 +1193,34 @@ function loans(){const tot=S.loans.reduce((s,l)=>s+(+l.out||0),0);
   <div style="margin-top:8px"><button class="sm" data-lp="${i}">EMI kattinen</button> <button class="ghost sm" data-lx="${i}">Extra pay</button> <button class="ghost sm" data-edit="loans:${esc(l.id)}">Edit</button></div></div>`}).join("")||`<div class="card mute">Loan illa-na super! Irundha add pannunga.</div>`)}
 
 function assistant(){
-  const days=Math.floor((new Date(today())-new Date(S.start))/864e5)+1,inc=base(),em=emi(),eRoom=Math.max(0,S.et-emSaved()),tips=[];
-  if(days<30){const rest=inc-em;tips.push(`<b>Naal ${days}/30</b> — unga selavu pattern paathukittu irukken. 30 naal mudinja unmaiyaana budget solluven. Ippo thodakka plan: EMI ${inr(em)} • Emergency ${inr(eRoom>0?rest*.15:0)} • Goals ${inr(rest*.15)} • Veetu + personal ${inr(rest*(eRoom>0?.7:.85))}`)}
-  else{const m=Math.max(1,days/30),a={};S.exp.forEach(e=>a[e.cat]=(a[e.cat]||0)+e.amt);
-    tips.push(`<b>30 naal mudinjachu 🎉</b> Unmaiyaana selavu adippadaiyil maasa budget:`+Object.entries(a).sort((x,y)=>y[1]-x[1]).map(([c,v])=>`<div class="row"><span>${esc(c)}</span><span class="amt">${inr(Math.ceil(v/m/500)*500)}</span></div>`).join(""));
-    tips.push(`Maasa save panna mudiyum: <b>${inr(inc-em-sum(S.exp)/m)}</b>.`)}
-  if(eRoom>0){const sv=Math.max(1,(inc-em)*.15);tips.push(`🛡️ Emergency fund-la innum ${inr(eRoom)} venum. Maasam ${inr(sv)} potta ~${Math.ceil(eRoom/sv)} maasathula mudiyum.`)}
-  const hi=S.loans.slice().sort((a,b)=>b.rate-a.rate)[0];if(hi)tips.push(`🏦 Adhiga interest: <b>${esc(hi.name)}</b> (${hi.rate}%). Extra panam irundha idhai mudhal adaikka consider pannunga — prepayment charges check pannikonga.`);
-  const E=inM(S.exp,today().slice(0,7)),t=sum(E);if(t){const o={};E.forEach(e=>o[e.cat]=(o[e.cat]||0)+e.amt);const[c,v]=Object.entries(o).sort((a,b)=>b[1]-a[1])[0];tips.push(`📊 Intha maasam adhigam selavu: ${esc(c)} — ${inr(v)} (${pct(v,t)}%).`)}
-  const r=pct(sum(inM(S.sav,today().slice(0,7))),inc);if(S.sav.length)tips.push(`💰 Intha maasam income-la ${r}% save pannirukeenga. ${r>=20?"Super!":"20% target vechukalaam."}`);
-  return `<h2 style="margin-top:6px">AI Assistant ✨</h2><p class="mute">Ungal numbers vachu suggestion. Idhu guidance mattum — guaranteed profit illa; investment mudivu ungaludaiyadhu.</p>`+tips.map(t=>`<div class="card"><div class="tip">${t}</div></div>`).join("")+
-  `<button data-exp="1" style="width:100%;margin-bottom:8px">📤 Export All (Excel / CSV)</button><div class="qa" style="grid-template-columns:1fr 1fr"><button class="ghost" data-set="1">⚙️ Settings</button><button class="ghost" id="rs">Reset all</button></div>`}
+  if(!chatMsgs.length){
+    chatMsgs.push({role:"ai",html:`Vanakkam <b>${esc(S.a)}</b>! 👋<br><br>💡 <b>Today's Suggestion:</b><br>${getDailySuggestion()}<br><br><span class="mute">Keela irukura questions-a tap pannunga illa unga kelviya type panni kelunga!</span>`});
+  }
+  const quickQs=[
+    "Inniku selavu?",
+    "Intha maasam selavu?",
+    "Bank & Cash balance?",
+    `${S.a} kanakku`,
+    `${S.b} kanakku`,
+    "Loans status?",
+    "Savings status?"
+  ];
+  return `<div class="row" style="margin-top:6px"><h2 style="margin:0">AI Family Assistant ✨</h2><button class="ghost sm" id="aiclear">Clear</button></div>
+  <div class="card" style="padding:12px">
+    <div class="chat-box" id="chatbox">
+      ${chatMsgs.map(m=>m.role==="user"?`<div class="msg user">${esc(m.text)}</div>`:`<div class="msg ai">${m.html}</div>`).join("")}
+    </div>
+    <div class="chips" style="margin:4px 0 10px">
+      ${quickQs.map(q=>`<button type="button" class="chip" data-aiq="${esc(q)}">${esc(q)}</button>`).join("")}
+    </div>
+    <div class="chat-bar">
+      <input id="aiinp" placeholder="Kelvi kelunga (e.g. Chicken evlo? Bank balance?)...">
+      <button type="button" id="aisend">Ask</button>
+    </div>
+  </div>
+  <button data-exp="1" style="width:100%;margin-bottom:8px">📤 Export All (Excel / CSV)</button>
+  <div class="qa" style="grid-template-columns:1fr 1fr"><button class="ghost" data-set="1">⚙️ Settings</button><button class="ghost" id="rs">Reset all</button></div>`;
+}
 
 const evalX=s=>{const t=s.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/(\d+\.?\d*)%/g,"($1/100)");if(!t||!/^[0-9+\-*\/().\s]+$/.test(t))return null;try{const v=Function('"use strict";return ('+t+')')();return isFinite(v)?Math.round(v*1e8)/1e8:null}catch(e){return null}};
 const emiCalc=(p,rate,n)=>{if(!p||!n)return{emi:0,tot:0,int:0};const r=rate/1200,emi=r?p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):p/n;return{emi,tot:emi*n,int:emi*n-p}};
@@ -1100,15 +1374,62 @@ function render(){
   if(!ready){$("#app").innerHTML='<div class="brand">K <b>❤️</b> M<small>Family</small></div><p class="mute">Ungal family data load aagudhu…</p>';return}
   if(!S){setup();return}
   if(!me()&&!asked){asked=true;const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="sheet"><h2 style="margin-top:0">Idhu yaaroda phone?</h2><div class="chips"><button class="chip" data-m="a">${esc(S.a)}</button><button class="chip" data-m="b">${esc(S.b)}</button></div></div>`;document.body.appendChild(m);m.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("kudumbam.me",b.dataset.m)}catch(e){}m.remove()})}
-  const T=[["home","🏠","Home"],["exp","🧾","Selavu"],["inc","💼","Varavu"],["sav","💰","Savings"],["bank","🏦","Bank/Cash"],["goals","🎯","Goals"],["loans","💳","Loans"]];
+
+  const T=[
+    ["home","🏠","Home"],
+    ["exp","🧾","Selavu"],
+    ["inc","💼","Varavu"],
+    ["sav","💰","Savings"],
+    ["bank","🏦","Bank/Cash"],
+    ["goals","🎯","Goals"],
+    ["loans","💳","Loans"],
+    ["ai","✨","AI Assistant"]
+  ];
   const V={home,exp:expTab,inc:incTab,sav:savTab,bank:bankTab,goals,loans,ai:assistant,calc:calcTab,rep:repTab}[tab]();
   const mn=["home","exp","inc","sav"].includes(tab)?`<div class="mon"><button data-mp="-1" aria-label="Previous month">‹</button>${monName(mon)}<button data-mp="1" aria-label="Next month">›</button></div>`:"";
-  $("#app").innerHTML=`<div class="top"><div class="brand">K <b>❤️</b> M<small>Family</small></div><div class="top-btns"><button class="ghost" data-tab="ai" aria-label="AI">✨</button><button class="ghost" data-tab="rep" aria-label="Reports">📊</button><button class="ghost" data-tab="calc" aria-label="Calculators">🧮</button><button class="ghost" data-set="1" aria-label="Settings">⚙️</button></div></div>${mn}${V}${["calc","rep"].includes(tab)?"":'<button class="fab" id="fab" aria-label="Add">+</button>'}<nav><div>${T.map(t=>`<button class="${tab===t[0]?"on":""}" data-t="${t[0]}"><span class="nico">${t[1]}</span>${t[2]}</button>`).join("")}</div></nav>`;
+
+  $("#app").innerHTML=`
+    <div class="top">
+      <div class="brand">K <b>❤️</b> M<small>Family</small></div>
+      <div class="top-btns">
+        <button class="ghost" data-tab="ai" aria-label="AI">✨</button>
+        <button class="ghost" data-tab="rep" aria-label="Reports">📊</button>
+        <button class="ghost" data-tab="calc" aria-label="Calculators">🧮</button>
+        <button class="ghost" data-set="1" aria-label="Settings">⚙️</button>
+      </div>
+    </div>
+    ${mn}${V}
+    ${["calc","rep","ai"].includes(tab)?"":'<button class="fab" id="fab" aria-label="Add">+</button>'}
+
+    <div class="nav-bg ${navOpen?"open":""}" id="nav-bg"></div>
+    <aside class="left-dock ${navOpen?"open":""}" id="left-dock" aria-label="Menu">
+      <div class="dock-hdr"><span>MENU</span><button type="button" class="dock-close" id="dock-close">✕</button></div>
+      ${T.map(t=>`<button type="button" class="ditem ${tab===t[0]?"on":""}" data-t="${t[0]}"><span class="nico">${t[1]}</span>${t[2]}</button>`).join("")}
+    </aside>
+    <button type="button" class="edge-handle ${navOpen?"hide":""}" id="edge-handle" aria-label="Show menu">
+      <span>›</span>
+      <small>MENU</small>
+    </button>
+  `;
   wire();
 }
+
 function wire(){
   const all=(s,f)=>document.querySelectorAll(s).forEach(f);
-  all("[data-t]",b=>b.onclick=()=>{tab=b.dataset.t;render();scrollTo(0,0)});
+
+  // Left-side collapsible dock controls
+  const bg=$("#nav-bg"),dc=$("#dock-close"),eh=$("#edge-handle");
+  if(bg)bg.onclick=()=>setNav(false);
+  if(dc)dc.onclick=()=>setNav(false);
+  if(eh)eh.onclick=()=>setNav(true);
+
+  all("[data-t]",b=>b.onclick=()=>{
+    tab=b.dataset.t;
+    navOpen=false; // Auto-hide immediately on click so details show cleanly
+    render();
+    scrollTo(0,0);
+  });
+
   all("[data-mp]",b=>b.onclick=()=>{shift(+b.dataset.mp);render()});
   all("[data-f]",b=>b.onclick=()=>{flt=b.dataset.f;render()});
   all("[data-if]",b=>b.onclick=()=>{iflt=b.dataset.if;render()});
@@ -1127,8 +1448,27 @@ function wire(){
   if($("#racc"))$("#racc").onchange=e=>{rAcc=e.target.value;render()};
   if($("#rreset"))$("#rreset").onclick=()=>{rf=today().slice(0,7)+"-01";rt=today();rType="all";rWho="all";rCat="all";rAcc="all";render()};
   if($("#rexp"))$("#rexp").onclick=()=>exportCSV(getFilteredReportItems());
-  all("[data-tab]",b=>b.onclick=()=>{tab=b.dataset.tab;render();scrollTo(0,0)});
+  all("[data-tab]",b=>b.onclick=()=>{tab=b.dataset.tab;navOpen=false;render();scrollTo(0,0)});
   if(tab==="calc")calcWire(all);
+
+  // AI Assistant chat wiring
+  if(tab==="ai"){
+    const cb=$("#chatbox");if(cb)cb.scrollTop=cb.scrollHeight;
+    const ask=txt=>{
+      const q=String(txt||"").trim();if(!q)return;
+      chatMsgs.push({role:"user",text:q});
+      chatMsgs.push({role:"ai",html:answerAI(q)});
+      render();
+    };
+    all("[data-aiq]",b=>b.onclick=()=>ask(b.dataset.aiq));
+    const send=$("#aisend"),inp=$("#aiinp"),clr=$("#aiclear");
+    if(send&&inp){
+      send.onclick=()=>ask(inp.value);
+      inp.onkeydown=e=>{if(e.key==="Enter")ask(inp.value)};
+    }
+    if(clr)clr.onclick=()=>{chatMsgs=[];render()};
+  }
+
   all("[data-q]",b=>b.onclick=()=>b.dataset.q==="em"?form("sav",null,{type:SAVT[0]}):form(b.dataset.q));
   all("[data-acadd]",b=>b.onclick=e=>{e.stopPropagation();const a=accObj(b.dataset.acadd);if(a)form("inc",null,{w:a.w||"a",ac:String(a.id)})});
   all("[data-edit]",b=>b.onclick=()=>{const[c,id]=b.dataset.edit.split(":");const x=S[c].find(i=>String(i.id)===id);if(x)form(c,x)});
