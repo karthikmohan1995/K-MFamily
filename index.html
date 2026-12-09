@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>K ❤️ M Family</title>
-<meta name="claude:search" content="A private money app for one couple in India, named K heart M Family. Track each partner's spending, shared household costs, income, savings and investments (SIP, gold, FD, emergency fund), goals and loans in rupees. Entries can be edited or deleted and sync between both phones. Emerald and gold, calm and clean, like a family budgeting app. Includes a calculator and an EMI loan calculator whose entries save automatically.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -47,7 +46,24 @@ nav div{display:flex;max-width:480px;margin:0 auto}nav button{flex:1;background:
 </head>
 <body>
 <div id="app"></div>
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD1DJ75DCMyG5tSh6Y16Jp4Y4NpgXVxLlM",
+  authDomain: "km-family-563c4.firebaseapp.com",
+  databaseURL: "https://km-family-563c4-default-rtdb.firebaseio.com",
+  projectId: "km-family-563c4",
+  storageBucket: "km-family-563c4.firebasestorage.app",
+  messagingSenderId: "124312250405",
+  appId: "1:124312250405:web:1c04ccc716c116ab3c77cc",
+  measurementId: "G-RQJKFE6MWJ"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const rtdb = getDatabase(fbApp);
+
 const CATS=["🛒 Groceries","🏠 Veetu / Rent","⚡ Bill","📱 Recharge / Net","🍽️ Hotel / Food","⛽ Travel","💊 Medical","🛍️ Shopping","🎬 Fun","📚 Education","👶 Kids","🔧 Maintenance","🛡️ Insurance","🎁 Gift / Function","🧾 Matravai"];
 const SAVT=["🛡️ Emergency fund","📈 Mutual fund / SIP","📊 Stocks","🪙 Gold","🏦 FD / RD","🧓 PPF / NPS","🐖 Cash / Chit","🧾 Matravai"];
 const INCS=["💼 Salary","🎁 Bonus","💵 Extra income","🏘️ Rent / Side","🧾 Matravai"];
@@ -57,7 +73,7 @@ const emptyR=()=>Object.fromEntries(COLS.map(c=>[c,[]]));
 function fix(o){if(o)COLS.forEach(c=>o[c]=o[c]||[]);return o}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
 const me=()=>{try{return localStorage.getItem("kudumbam.me")}catch(e){return null}};
-let S=null,tab="home",DB=null,P=null,R=emptyR(),synced={},ready=false,L0=fix(load()),flt="all",ctab="c",ce="",DLD=null,asked=false;
+let S=null,tab="home",P=null,R=emptyR(),synced={},ready=false,L0=fix(load()),flt="all",ctab="c",ce="",asked=false;
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let mon=today().slice(0,7);
 const inr=n=>"₹"+Math.round(n||0).toLocaleString("en-IN");
@@ -72,32 +88,85 @@ const accName=id=>{const a=S.acc.find(a=>String(a.id)===String(id));return a?a.n
 const accBal=a=>{if(!a.id)return a.bal||0;const m=x=>x.ac&&String(x.ac)===String(a.id);return (a.bal||0)+sum(S.inc.filter(m))-sum(S.exp.filter(m))-sum(S.sav.filter(m))};
 function shift(n){const[y,m]=mon.split("-").map(Number),t=y*12+m-1+n;mon=Math.floor(t/12)+"-"+String(t%12+1).padStart(2,"0")}
 
-/* ---------- save + sync (auto) ---------- */
+/* ---------- save + Firebase Realtime sync ---------- */
 function flash(t){let d=$("#toast");if(!d){d=document.createElement("div");d.id="toast";document.body.appendChild(d)}d.textContent=t;d.style.background=t.startsWith("✓")?"var(--em)":"var(--bad)";clearTimeout(flash.t);flash.t=setTimeout(()=>d.remove(),1800)}
+
 function save(){
   if(!S)return;
-  if(!DB){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}flash("✓ Saved");return}
   COLS.forEach(c=>R[c]=S[c]);
-  const p=split(S);let n=0;
-  const put=(k,ref,o)=>{const j=JSON.stringify(o);if(synced[k]!==j){synced[k]=j;n++;ref.set(o).then(()=>flash("✓ Saved")).catch(()=>{delete synced[k];flash("Save aagala — internet check pannunga")})}};
-  put("fam/main",DB.doc("fam/main"),p);
-  COLS.forEach(c=>{S[c].forEach(it=>{if(!it.id)it.id=c[0]+Date.now()+Math.floor(Math.random()*999);put(c+"/"+it.id,DB.collection(c).doc(String(it.id)),it)});
+  const clean=o=>JSON.parse(JSON.stringify(o));
+  const put=(k,path,o)=>{
+    const cObj=clean(o),j=JSON.stringify(cObj);
+    if(synced[k]!==j){
+      synced[k]=j;
+      set(ref(rtdb,path),cObj)
+        .then(()=>flash("✓ Saved"))
+        .catch(()=>{delete synced[k];flash("Save aagala — internet check pannunga")});
+    }
+  };
+  put("fam/main","fam/main",split(S));
+  COLS.forEach(c=>{
+    S[c].forEach(it=>{
+      if(!it.id)it.id=c[0]+Date.now()+Math.floor(Math.random()*999);
+      put(c+"/"+it.id,"fam/"+c+"/"+String(it.id),it);
+    });
     const ids=new Set(S[c].map(x=>String(x.id)));
-    Object.keys(synced).filter(k=>k.startsWith(c+"/")&&!ids.has(k.slice(c.length+1))).forEach(k=>{delete synced[k];n++;DB.collection(c).doc(k.slice(c.length+1)).delete().then(()=>flash("✓ Saved")).catch(()=>{})})});
+    Object.keys(synced).filter(k=>k.startsWith(c+"/")&&!ids.has(k.slice(c.length+1))).forEach(k=>{
+      delete synced[k];
+      remove(ref(rtdb,"fam/"+c+"/"+k.slice(c.length+1)))
+        .then(()=>flash("✓ Saved"))
+        .catch(()=>{});
+    });
+  });
 }
+
 function rebuild(){S=P?{...P,...Object.fromEntries(COLS.map(c=>[c,R[c]]))}:null}
-function resetAll(){if(DB){Object.keys(synced).forEach(k=>{const[a,b]=k.split("/");DB.collection(a).doc(b).delete().catch(()=>{})});synced={}}try{localStorage.removeItem(KEY)}catch(e){}P=null;R=emptyR();S=null;render()}
-function sub(c){DB.collection(c).onSnapshot(s=>{R[c]=s.docs.map(d=>{const o=JSON.parse(JSON.stringify(d.data()));synced[c+"/"+d.id]=JSON.stringify(o);return o});rebuild();render()},()=>{})}
-async function boot(){
-  render();try{claude.use("downloads").then(d=>{DLD=d;if(d)render()}).catch(()=>{})}catch(e){}let db=null;try{db=await claude.use("db")}catch(e){}
-  if(!db){S=L0;ready=true;render();return}
-  DB=db;
-  DB.doc("fam/main").onSnapshot(s=>{
-    if(s.exists){P=JSON.parse(JSON.stringify(s.data()));synced["fam/main"]=JSON.stringify(P);ready=true}
-    else if(!(s.metadata&&s.metadata.fromCache)){ready=true;if(L0&&!P){P=split(L0);R=emptyR();COLS.forEach(c=>R[c]=L0[c]||[]);rebuild();save();L0=null}}
-    rebuild();render()},()=>{ready=true;render()});
+
+function resetAll(){
+  remove(ref(rtdb,"fam")).catch(()=>{});
+  synced={};
+  try{localStorage.removeItem(KEY)}catch(e){}
+  P=null;R=emptyR();S=null;render();
+}
+
+function sub(c){
+  onValue(ref(rtdb,"fam/"+c),snap=>{
+    const val=snap.val()||{};
+    Object.keys(synced).forEach(k=>{if(k.startsWith(c+"/"))delete synced[k]});
+    R[c]=Object.entries(val).map(([id,o])=>{
+      const clean=JSON.parse(JSON.stringify(o));
+      if(!clean.id)clean.id=id;
+      synced[c+"/"+id]=JSON.stringify(clean);
+      return clean;
+    });
+    rebuild();render();
+  },()=>{});
+}
+
+function boot(){
+  render();
+  onValue(ref(rtdb,"fam/main"),snap=>{
+    if(snap.exists()){
+      P=JSON.parse(JSON.stringify(snap.val()));
+      synced["fam/main"]=JSON.stringify(P);
+      ready=true;
+    }else{
+      ready=true;
+      if(L0&&!P){
+        P=split(L0);R=emptyR();
+        COLS.forEach(c=>R[c]=L0[c]||[]);
+        rebuild();save();L0=null;
+      }else{
+        P=null;
+      }
+    }
+    rebuild();render();
+  },()=>{
+    ready=true;
+    flash("Database connect aagala — Firebase check pannunga");
+    render();
+  });
   COLS.forEach(sub);
-  setTimeout(()=>{if(!ready){ready=true;S=L0;render()}},10000);
 }
 
 /* ---------- forms ---------- */
@@ -131,14 +200,13 @@ function settings(){modal("Settings ⚙️",[{k:"a",l:"Unga peyar"},{k:"b",l:"Wi
 
 /* ---------- screens ---------- */
 function rowItem(c,x){const sub=c==="goals"?"":`${esc(whoS(x.w))} • ${x.d}${x.ac?" • "+esc(accName(x.ac)):""}${x.n?" • "+esc(x.n):""}`;
-  return `<div class="card row" data-edit="${c}:${esc(x.id)}"><div style="min-width:0">${esc(x.cat||x.type)}<div class="mute">${sub}</div></div><span class="amt ${c==="inc"?"":""}">${c==="exp"?"−":"+"}${inr(x.amt)}</span></div>`}
+  return `<div class="card row" data-edit="${c}:${esc(x.id)}"><div style="min-width:0">${esc(x.cat||x.type)}<div class="mute">${sub}</div></div><span class="amt">${c==="exp"?"−":"+"}${inr(x.amt)}</span></div>`}
 const byDate=a=>a.slice().sort((x,y)=>(y.d||"").localeCompare(x.d||"")||String(y.id).localeCompare(String(x.id)));
 const catBars=(E)=>{const t={};E.forEach(e=>t[e.cat]=(t[e.cat]||0)+e.amt);const tot=sum(E);return Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div><div class="row"><span>${esc(c)}</span><span class="amt">${inr(v)}</span></div><div class="bar"><i style="width:${pct(v,tot)}%"></i></div></div>`).join("")};
 
 function home(){
   const I=income(mon),E=inM(S.exp,mon),sp=sum(E),sv=sum(inM(S.sav,mon)),em=emi(),left=I-sp-em-sv,by=k=>sum(E.filter(e=>e.w===k));
-  const ef=emSaved();
-  return `<div class="hero"><div class="mute">${monName(mon)} — meedham</div><div class="big ${left<0?"":""}">${inr(left)}</div>
+  return `<div class="hero"><div class="mute">${monName(mon)} — meedham</div><div class="big">${inr(left)}</div>
   <div class="bar"><i style="width:${pct(sp+em+sv,I)}%"></i></div>
   <div class="stats"><div>Varumanam<b>${inr(I)}</b></div><div>Selavu<b>${inr(sp)}</b></div><div>Savings<b>${inr(sv)}</b></div><div>EMI<b>${inr(em)}</b></div></div></div>
   <div class="qa"><button data-q="exp">🧾 Selavu</button><button data-q="sav">💰 Savings</button><button data-q="inc">💼 Varumanam</button></div>
@@ -156,7 +224,7 @@ function expTab(){
   ${L.length?`<div class="card">${catBars(L)}</div>`:""}`+(L.length?L.map(x=>rowItem("exp",x)).join(""):`<div class="card mute">Intha maasam selavu illa.</div>`)+`<p class="mute">Edit / delete panna entry mela tap pannunga.</p>`}
 
 function savTab(){
-  const M=inM(S.sav,mon),ef=emSaved(),t={};S.sav.forEach(x=>t[x.type]=(t[x.type]||0)+x.amt);const tot=sum(S.sav);
+  const M=inM(S.sav,mon),t={};S.sav.forEach(x=>t[x.type]=(t[x.type]||0)+x.amt);const tot=sum(S.sav);
   return `<div class="card"><div class="three" style="grid-template-columns:1fr 1fr"><div><span class="mute">Intha maasam</span><b>${inr(sum(M))}</b></div><div><span class="mute">Ippodhu varai mothham</span><b>${inr(tot)}</b></div></div></div>
   ${emCard()}
   <h2>Enga save aagudhu</h2><div class="card">${Object.keys(t).length?Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><div class="row"><span>${esc(k)}</span><span class="amt">${inr(v)}</span></div><div class="bar"><i style="width:${pct(v,tot)}%"></i></div></div>`).join(""):'<span class="mute">Innum savings add pannala. SIP, gold, FD, chit — ethavum add pannalaam.</span>'}</div>
@@ -186,7 +254,7 @@ function assistant(){
   const E=inM(S.exp,today().slice(0,7)),t=sum(E);if(t){const o={};E.forEach(e=>o[e.cat]=(o[e.cat]||0)+e.amt);const[c,v]=Object.entries(o).sort((a,b)=>b[1]-a[1])[0];tips.push(`📊 Intha maasam adhigam selavu: ${esc(c)} — ${inr(v)} (${pct(v,t)}%).`)}
   const r=pct(sum(inM(S.sav,today().slice(0,7))),inc);if(S.sav.length)tips.push(`💰 Intha maasam income-la ${r}% save pannirukeenga. ${r>=20?"Super!":"20% target vechukalaam."}`);
   return `<h2 style="margin-top:6px">AI Assistant ✨</h2><p class="mute">Ungal numbers vachu suggestion. Idhu guidance mattum — guaranteed profit illa; investment mudivu ungaludaiyadhu.</p>`+tips.map(t=>`<div class="card"><div class="tip">${t}</div></div>`).join("")+
-  `${DLD?'<button data-exp="1" style="width:100%;margin-bottom:8px">📤 Export (Excel / CSV)</button>':""}<div class="qa" style="grid-template-columns:1fr 1fr"><button class="ghost" data-set="1">⚙️ Settings</button><button class="ghost" id="rs">Reset all</button></div>`}
+  `<button data-exp="1" style="width:100%;margin-bottom:8px">📤 Export (Excel / CSV)</button><div class="qa" style="grid-template-columns:1fr 1fr"><button class="ghost" data-set="1">⚙️ Settings</button><button class="ghost" id="rs">Reset all</button></div>`}
 
 const evalX=s=>{const t=s.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/(\d+\.?\d*)%/g,"($1/100)");if(!t||!/^[0-9+\-*\/().\s]+$/.test(t))return null;try{const v=Function('"use strict";return ('+t+')')();return isFinite(v)?Math.round(v*1e8)/1e8:null}catch(e){return null}};
 const emiCalc=(p,rate,n)=>{if(!p||!n)return{emi:0,tot:0,int:0};const r=rate/1200,emi=r?p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):p/n;return{emi,tot:emi*n,int:emi*n-p}};
@@ -217,14 +285,15 @@ function calcWire(all){
   all("[data-ea]",b=>b.onclick=()=>{const c=b.dataset.ea==="last"?lastX():S.calc.find(x=>String(x.id)===b.dataset.ea);if(!c)return;const e=emiCalc(c.p,c.rate,emiN(c)).emi;if(!e){flash("Mudhalla amount, interest, kaalam podunga");return}modal("Loan-ah serkka",[{k:"name",l:"Loan peyar",v:c.name||"",req:1}],o=>{S.loans.push({name:o.name,out:c.p,orig:c.p,emi:Math.round(e),rate:c.rate});tab="loans"})});
 }
 function exportCSV(){
-  if(!DLD)return;
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"',rows=[["Type","Date","Yaar","Category","Thogai","Note"]];
   S.exp.forEach(x=>rows.push(["Selavu",x.d,who(x.w),x.cat,x.amt,x.n]));
   S.sav.forEach(x=>rows.push(["Savings",x.d,whoS(x.w),x.type,x.amt,x.n]));
   S.inc.forEach(x=>rows.push(["Varumanam",x.d,who(x.w),x.type,x.amt,x.n]));
   S.goals.forEach(g=>rows.push(["Goal","","",g.name,g.saved,"Target "+g.target+" "+(g.date||"")]));
   S.loans.forEach(l=>rows.push(["Loan","","",l.name,l.out,"EMI "+l.emi+", "+(l.rate||0)+"%"]));
-  DLD.save({filename:"K-M-Family-"+today()+".csv",data:"\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")}).then(()=>flash("✓ Export ready")).catch(e=>{if(!e||e.code!=="declined")flash("Export aagala")});
+  const blob=new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv;charset=utf-8;"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="K-M-Family-"+today()+".csv";a.click();
+  URL.revokeObjectURL(a.href);flash("✓ Export ready");
 }
 const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 let rf=today().slice(0,7)+"-01",rt=today();
