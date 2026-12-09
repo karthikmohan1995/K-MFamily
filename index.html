@@ -271,18 +271,18 @@ function modal(title,fields,onSave,onDel,label="Save"){
     onSave(o);m.remove();save();render()};
   if(onDel)m.querySelector("#del").onclick=()=>{onDel();m.remove();save();render()};
 }
-const M4=()=>["a","b","c","d"].map(k=>[k,who(k)]),WHO=()=>[...M4(),["f","Veedu"]],WHO2=()=>[...M4(),["f","Ellarum"]],WHO1=()=>M4();
+const M4=()=>["a","b","c","d"].map(k=>[k,who(k)]),WHO=()=>[...M4(),["f","Veedu"]],WHO2=()=>[...M4(),["f","Ellarum"]];
 const ACCF=l=>[{k:"ac",l,t:"select",o:S.acc.length?[["","-- Account select pannunga --"],...S.acc.map(a=>[String(a.id),(a.kind==="cash"?"💵 ":"🏦 ")+a.name+" ("+who(a.w)+") — "+inr(accBal(a))])]:[["","-- Mudhalla Home-la Bank/Cash add pannunga --"]]}];
 const FLD={
  exp:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaar selavu?",t:"chips",o:WHO()},{k:"cat",l:"Enna selavu?",t:"chips",o:CATS.map(c=>[c,c])},...ACCF("Entha Account / Cash-la less aaganum?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
  sav:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaar save panninaanga?",t:"chips",o:WHO2()},{k:"type",l:"Enga save / invest?",t:"chips",o:SAVT.map(c=>[c,c])},...ACCF("Entha Account / Cash-la irundhu?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
- inc:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaarukku?",t:"chips",o:WHO1()},{k:"type",l:"Enna varumanam?",t:"chips",o:INCS.map(c=>[c,c])},...ACCF("Entha Account / Cash-ku vandhudhu?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
+ inc:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaarukku?",t:"chips",o:WHO()},{k:"type",l:"Enna varumanam?",t:"chips",o:INCS.map(c=>[c,c])},...ACCF("Entha Account / Cash-ku vandhudhu?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
  goals:()=>[{k:"name",l:"Goal peyar (New mobile, AC, Car...)",req:1},{k:"target",l:"Target (₹)",t:"number",req:1},{k:"saved",l:"Ippo saved (₹)",t:"number"},{k:"date",l:"Target date",t:"date"}],
  loans:()=>[{k:"name",l:"Peyar (Car loan, Credit card...)",req:1},{k:"out",l:"Baaki thogai (₹)",t:"number",req:1},{k:"emi",l:"Maasa EMI (₹)",t:"number"},{k:"rate",l:"Interest % (varusham)",t:"number"}]};
 FLD.acc=()=>[
   {k:"kind",l:"Enna account?",t:"chips",o:[["bank","🏦 Bank"],["cash","💵 Cash"]]},
   {k:"name",l:v=>v.kind==="cash"?"Cash peyar (e.g. Veetu cash / Hand cash)":"Bank peyar (SBI, HDFC, Indian Bank...)"},
-  {k:"bal",l:"Ippo irukkura thogai (₹)",t:"number"},
+  {k:"bal",l:"Opening balance (₹) — varavu-la add panna '+ Add' use pannunga",t:"number"},
   {k:"w",l:v=>v.kind==="cash"?"Yaaroda cash?":"Yaaroda bank?",t:"chips",o:v=>v.kind==="cash"?WHO():M4()}
 ];
 const TTL={acc:"Account",exp:"Selavu",sav:"Savings",inc:"Varumanam",goals:"Goal",loans:"Loan"};
@@ -291,7 +291,7 @@ function form(c,e0,def){const isNew=!e0,e=e0||{d:today(),w:me()||"a",...def};
 function settings(){modal("Settings ⚙️",[{k:"a",l:"Unga peyar"},{k:"b",l:"Wife peyar"},{k:"c",l:"Appa peyar"},{k:"d",l:"Amma peyar"},{k:"ia",l:"Unga maasa sambalam (₹)",t:"number"},{k:"ib",l:"Wife maasa sambalam (₹)",t:"number"},{k:"ic",l:"Appa varumanam / pension (₹)",t:"number"},{k:"id2",l:"Amma varumanam / pension (₹)",t:"number"},{k:"et",l:"Emergency fund target (₹)",t:"number"},{k:"es",l:"Emergency fund — thodakka thogai (₹)",t:"number"}].map(f=>({...f,v:S[f.k]??({c:"Appa",d:"Amma"}[f.k])})),o=>Object.assign(S,o))}
 
 /* ---------- screens ---------- */
-function rowItem(c,x){const sub=c==="goals"?"":`${esc(whoS(x.w))} • ${x.d}${x.ac?" • "+esc(accName(x.ac)):""}${x.n?" • "+esc(x.n):""}`;
+function rowItem(c,x){const nm=c==="sav"?whoS(x.w):who(x.w);const sub=c==="goals"?"":`${esc(nm)} • ${x.d}${x.ac?" • "+esc(accName(x.ac)):""}${x.n?" • "+esc(x.n):""}`;
   return `<div class="card row" data-edit="${c}:${esc(x.id)}"><div style="min-width:0">${esc(x.cat||x.type)}<div class="mute">${sub}</div></div><span class="amt">${c==="exp"?"−":"+"}${inr(x.amt)}</span></div>`}
 const byDate=a=>a.slice().sort((x,y)=>(y.d||"").localeCompare(x.d||"")||String(y.id).localeCompare(String(x.id)));
 const catBars=(E)=>{const t={};E.forEach(e=>t[e.cat]=(t[e.cat]||0)+e.amt);const tot=sum(E);return Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div><div class="row"><span>${esc(c)}</span><span class="amt">${inr(v)}</span></div><div class="bar"><i style="width:${pct(v,tot)}%"></i></div></div>`).join("")};
@@ -417,7 +417,7 @@ function repTab(){
   `<h2>Date-wise</h2>`+dk.slice(0,45).map(k=>`<div class="card"><div class="row"><b>${k}</b><span class="mute">Savings ${inr(D[k].s)}</span></div><div class="row"><span>Selavu</span><span class="amt">${inr(D[k].e)}</span></div><div class="bar"><i style="width:${pct(D[k].e,mx)}%"></i></div></div>`).join(""))}
 function accCard(){const t=l=>l.reduce((s,a)=>s+accBal(a),0),cash=S.acc.filter(a=>a.kind==="cash"),bank=S.acc.filter(a=>a.kind!=="cash");
   return `<h2>💰 Panam enga irukku</h2><div class="card"><div class="three"><div><span class="mute">💵 Cash</span><b>${inr(t(cash))}</b></div><div><span class="mute">🏦 Bank</span><b>${inr(t(bank))}</b></div><div><span class="mute">Mothham</span><b>${inr(t(S.acc))}</b></div></div></div>`+
-  S.acc.map(a=>`<div class="card row" data-edit="acc:${esc(a.id)}"><div>${a.kind==="cash"?"💵":"🏦"} ${esc(a.name)}<div class="mute">${esc(who(a.w))}</div></div><span class="amt ${accBal(a)<0?"neg":""}">${inr(accBal(a))}</span></div>`).join("")+
+  S.acc.map(a=>`<div class="card row" data-edit="acc:${esc(a.id)}"><div style="min-width:0">${a.kind==="cash"?"💵":"🏦"} ${esc(a.name)}<div class="mute">${esc(who(a.w))}</div></div><div class="row" style="gap:8px"><span class="amt ${accBal(a)<0?"neg":""}">${inr(accBal(a))}</span><button class="sm" data-acadd="${esc(a.id)}">+ Add</button></div></div>`).join("")+
   `<button class="ghost sm" data-q="acc" style="margin-bottom:12px">+ Cash / Bank account add</button>`}
 function emCard(){const ef=emSaved();return S.et?`<div class="card"><div class="row"><b>🛡️ Emergency fund</b><span class="pill">${pct(ef,S.et)}%</span></div><div class="bar g"><i style="width:${pct(ef,S.et)}%"></i></div><div class="row mute"><span>${inr(ef)} / ${inr(S.et)}</span><span><button class="sm" data-q="em">+ Add</button> <button class="ghost sm" data-em="1">Target</button></span></div></div>`:`<div class="card"><b>🛡️ Emergency fund</b><p class="mute" style="margin:4px 0 10px">Innum set pannala. Target-ai neengale set pannunga.</p><button class="sm" data-em="1">Target set pannu</button></div>`}
 function setup(){
@@ -458,6 +458,7 @@ function wire(){
   all("[data-tab]",b=>b.onclick=()=>{tab=b.dataset.tab;render();scrollTo(0,0)});
   if(tab==="calc")calcWire(all);
   all("[data-q]",b=>b.onclick=()=>b.dataset.q==="em"?form("sav",null,{type:SAVT[0]}):form(b.dataset.q));
+  all("[data-acadd]",b=>b.onclick=e=>{e.stopPropagation();const a=S.acc.find(x=>String(x.id)===b.dataset.acadd);if(a)form("inc",null,{w:a.w||"a",ac:String(a.id)})});
   all("[data-edit]",b=>b.onclick=()=>{const[c,id]=b.dataset.edit.split(":");const x=S[c].find(i=>String(i.id)===id);if(x)form(c,x)});
   all("[data-gs]",b=>b.onclick=()=>modal("Goal-ku save",[{k:"a",l:"Thogai (₹)",t:"number",req:1}],o=>{S.goals[+b.dataset.gs].saved+=o.a}));
   all("[data-lp]",b=>b.onclick=()=>{const l=S.loans[+b.dataset.lp];if(!l.orig)l.orig=l.out;l.out=Math.max(0,l.out-Math.max(0,l.emi-l.out*(l.rate||0)/1200));save();render()});
