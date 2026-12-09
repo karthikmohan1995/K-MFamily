@@ -12,12 +12,14 @@
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Plus Jakarta Sans","Noto Sans Tamil",system-ui,sans-serif}
 #app{max-width:480px;margin:0 auto;padding:14px 16px 120px}
-h2{font-size:16px;margin:22px 0 10px}h1{font-size:24px;margin:4px 0}
-.mute{color:var(--mute);font-size:13px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.top{display:flex;justify-content:space-between;align-items:center}
-.brand{font-weight:800;font-size:23px;letter-spacing:-.5px}.brand b{color:var(--heart);font-weight:400;display:inline-block;animation:beat 2.4s 1}.brand small{color:var(--gold);font-weight:600;font-size:14px;margin-left:6px;letter-spacing:0}
+h2{font-size:16px;margin:20px 0 10px}h1{font-size:24px;margin:4px 0}
+.mute{color:var(--mute);font-size:13px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.brand{font-weight:800;font-size:21px;letter-spacing:-.5px;white-space:nowrap}.brand b{color:var(--heart);font-weight:400;display:inline-block;animation:beat 2.4s 1}.brand small{color:var(--gold);font-weight:600;font-size:13px;margin-left:5px;letter-spacing:0}
 @keyframes beat{0%,40%{transform:scale(1)}15%{transform:scale(1.35)}}
 @media (prefers-reduced-motion:reduce){.brand b{animation:none}}
+.top-btns{display:flex;gap:4px;align-items:center}
+.top-btns button{padding:6px 9px;font-size:13px;border-radius:10px}
 .mon{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 4px;font-weight:600}.mon button{width:34px;height:34px;padding:0;border-radius:50%;background:var(--card);color:var(--em);border:1px solid var(--line)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:15px;margin-bottom:11px;box-shadow:var(--sh)}
 .card[data-edit]{cursor:pointer}
@@ -27,25 +29,34 @@ h2{font-size:16px;margin:22px 0 10px}h1{font-size:24px;margin:4px 0}
 .bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--em);border-radius:8px}.bar.g i{background:var(--gold)}
 .hero .bar{background:rgba(255,255,255,.2)}.hero .bar i{background:#f3d994}
 button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 16px;background:var(--em);color:#fff;font-weight:600}
-button.ghost{background:transparent;color:var(--em);border:1px solid var(--line)}button.sm{padding:6px 12px;font-size:13px;border-radius:10px}
+button.ghost{background:transparent;color:var(--em);border:1px solid var(--line)}button.sm{padding:6px 11px;font-size:12px;border-radius:10px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:11px}.qa button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:10px 4px;font-size:13px;box-shadow:var(--sh)}
-input,select{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0 12px}
-label{font-size:13px;color:var(--mute)}
+input,select{width:100%;font:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0 11px}
+label{font-size:12px;color:var(--mute);display:block}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
-nav div{display:flex;max-width:480px;margin:0 auto}nav button{flex:1;background:none;color:var(--mute);border-radius:0;padding:9px 0;font-size:11px;font-weight:600}nav button span{display:block;font-size:19px}nav button.on{color:var(--em)}
+nav div{display:flex;max-width:480px;margin:0 auto}
+nav button{flex:1;background:none;color:var(--mute);border-radius:0;padding:8px 1px;font-size:10px;font-weight:600;white-space:nowrap}
+nav button span{display:block;font-size:18px;margin-bottom:1px}
+nav button.on{color:var(--em)}
 .fab{position:fixed;right:max(16px,calc(50% - 224px));bottom:calc(74px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;font-size:30px;padding:0;background:var(--gold);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.28);z-index:6}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.chip{padding:8px 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;font-weight:400}.chip.on{background:var(--em);color:#fff;border-color:var(--em)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 12px}.chip{padding:7px 11px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12.5px;font-weight:400}.chip.on{background:var(--em);color:#fff;border-color:var(--em)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .sheet{background:var(--card);width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
 .tip{border-left:4px solid var(--gold);padding-left:12px}
-.neg{color:var(--bad)}.pos{color:var(--em)}.amt{font-weight:700;white-space:nowrap}.pill{font-size:12px;color:var(--em);background:var(--line);border-radius:10px;padding:2px 8px}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.three b{display:block;font-size:16px}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.key{background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:20px;padding:14px 0;box-shadow:var(--sh)}.key.op{color:var(--em);background:var(--line)}.key.eq{background:var(--em);color:#fff}
+.neg{color:var(--bad)}.pos{color:var(--em)}.amt{font-weight:700;white-space:nowrap}.pill{font-size:11.5px;color:var(--em);background:var(--line);border-radius:10px;padding:2px 8px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.three b{display:block;font-size:15px}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.key{background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:20px;padding:14px 0;box-shadow:var(--sh)}.key.op{color:var(--em);background:var(--line)}.key.eq{background:var(--em);color:#fff}
 .ptbl{width:100%;border-collapse:collapse;font-size:13px}
 .ptbl th{color:var(--mute);font-weight:600;padding:4px 4px 8px;border-bottom:1px solid var(--line);text-align:right;font-size:12px}
 .ptbl th:first-child,.ptbl td:first-child{text-align:left;padding-left:0}
 .ptbl td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .ptbl tr:last-child td{border-bottom:0}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fgrid select,.fgrid input{margin:3px 0 6px;padding:9px 10px;font-size:13px}
+.sym-grid{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.sym-btn{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:16px}
+.cat-tag{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:5px 10px;font-size:12.5px}
+.cat-tag b{color:var(--bad);cursor:pointer;padding:0 2px}
 #toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:14px;background:var(--em);color:#fff;font-weight:600;z-index:30;font-size:13px}
 .pin-box{max-width:320px;margin:48px auto;text-align:center}
 .pin-dots{display:flex;justify-content:center;gap:14px;margin:22px 0}
@@ -79,7 +90,8 @@ const firebaseConfig = {
 const fbApp = initializeApp(firebaseConfig);
 const rtdb = getDatabase(fbApp);
 
-const CATS=["🛒 Groceries","🏠 Veetu / Rent","⚡ Bill","📱 Recharge / Net","🍽️ Hotel / Food","⛽ Travel","💊 Medical","🛍️ Shopping","🎬 Fun","📚 Education","👶 Kids","🔧 Maintenance","🛡️ Insurance","🎁 Gift / Function","🧾 Matravai"];
+const DEFAULT_CATS=["🛒 Groceries","🏠 Veetu / Rent","⚡ Bill","📱 Recharge / Net","🍽️ Hotel / Food","⛽ Travel","💊 Medical","🛍️ Shopping","🎬 Fun","📚 Education","👶 Kids","🔧 Maintenance","🛡️ Insurance","🎁 Gift / Function","🧾 Matravai"];
+const SYMBOLS=["🛒","🏠","⚡","📱","🍽️","⛽","💊","🛍️","🎬","📚","👶","🔧","🛡️","🎁","🧾","🚌","☕","💇","🐾","✈️","🏋️","💻","🎉","🪴"];
 const SAVT=["🛡️ Emergency fund","📈 Mutual fund / SIP","📊 Stocks","🪙 Gold","🏦 FD / RD","🧓 PPF / NPS","🐖 Cash / Chit","🧾 Matravai"];
 const INCS=["💼 Salary","🎁 Bonus","💵 Extra income","🏘️ Rent / Side","🧾 Matravai"];
 const COLS=["exp","goals","loans","sav","inc","calc","acc"],KEY="kudumbam.v1";
@@ -88,21 +100,28 @@ const emptyR=()=>Object.fromEntries(COLS.map(c=>[c,[]]));
 function fix(o){if(o)COLS.forEach(c=>o[c]=o[c]||[]);return o}
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
 const me=()=>{try{return localStorage.getItem("kudumbam.me")}catch(e){return null}};
-let S=null,tab="home",P=null,R=emptyR(),synced={},ready=false,L0=fix(load()),flt="all",ctab="c",ce="",asked=false;
+
+let S=null,tab="home",P=null,R=emptyR(),synced={},ready=false,L0=fix(load()),flt="all",iflt="all",acflt="all",ctab="c",ce="",asked=false;
 let locked=true,booted=false,idleTimer=null,lastActive=Date.now();
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let mon=today().slice(0,7);
+
+// Report multi-filters
+let rf=today().slice(0,7)+"-01",rt=today(),rType="all",rWho="all",rCat="all",rAcc="all";
+
 const inr=n=>"₹"+Math.round(n||0).toLocaleString("en-IN");
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=s=>document.querySelector(s),pct=(a,b)=>b>0?Math.max(0,Math.min(100,Math.round(a/b*100))):0;
 const sum=a=>a.reduce((s,x)=>s+(+x.amt||0),0),inM=(a,m)=>a.filter(x=>x.d&&x.d.slice(0,7)===m);
+const getCats=()=>(S&&Array.isArray(S.cats)&&S.cats.length)?S.cats:DEFAULT_CATS;
 const who=k=>k==="a"?S.a:k==="b"?S.b:k==="c"?(S.c||"Appa"):k==="d"?(S.d||"Amma"):"Veedu",whoS=k=>k==="f"?"Ellarum":who(k);
 const monName=m=>new Date(m+"-01T12:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"});
 const base=()=>(S.ia||0)+(S.ib||0)+(S.ic||0)+(S.id2||0),income=m=>base()+sum(inM(S.inc,m)),emi=()=>S.loans.reduce((s,l)=>s+(+l.emi||0),0);
 const baseOf=k=>k==="a"?(S.ia||0):k==="b"?(S.ib||0):k==="c"?(S.ic||0):k==="d"?(S.id2||0):0;
 const incOf=(k,m)=>baseOf(k)+sum(inM(S.inc,m).filter(x=>x.w===k));
 const emSaved=()=>(S.es||0)+sum(S.sav.filter(x=>x.type===SAVT[0]));
-const accName=id=>{const a=S.acc.find(a=>String(a.id)===String(id));return a?a.name+" ("+who(a.w)+")":""};
+const accObj=id=>S.acc.find(a=>String(a.id)===String(id));
+const accName=id=>{const a=accObj(id);return a?a.name+" ("+who(a.w)+")":""};
 const accBal=a=>{if(!a.id)return a.bal||0;const m=x=>x.ac&&String(x.ac)===String(a.id);return (a.bal||0)+sum(S.inc.filter(m))-sum(S.exp.filter(m))-sum(S.sav.filter(m))};
 function shift(n){const[y,m]=mon.split("-").map(Number),t=y*12+m-1+n;mon=Math.floor(t/12)+"-"+String(t%12+1).padStart(2,"0")}
 
@@ -272,9 +291,9 @@ function modal(title,fields,onSave,onDel,label="Save"){
   if(onDel)m.querySelector("#del").onclick=()=>{onDel();m.remove();save();render()};
 }
 const M4=()=>["a","b","c","d"].map(k=>[k,who(k)]),WHO=()=>[...M4(),["f","Veedu"]],WHO2=()=>[...M4(),["f","Ellarum"]];
-const ACCF=l=>[{k:"ac",l,t:"select",o:S.acc.length?[["","-- Account select pannunga --"],...S.acc.map(a=>[String(a.id),(a.kind==="cash"?"💵 ":"🏦 ")+a.name+" ("+who(a.w)+") — "+inr(accBal(a))])]:[["","-- Mudhalla Home-la Bank/Cash add pannunga --"]]}];
+const ACCF=l=>[{k:"ac",l,t:"select",o:S.acc.length?[["","-- Account select pannunga --"],...S.acc.map(a=>[String(a.id),(a.kind==="cash"?"💵 ":"🏦 ")+a.name+" ("+who(a.w)+") — "+inr(accBal(a))])]:[["","-- Mudhalla Bank/Cash tab-la add pannunga --"]]}];
 const FLD={
- exp:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaar selavu?",t:"chips",o:WHO()},{k:"cat",l:"Enna selavu?",t:"chips",o:CATS.map(c=>[c,c])},...ACCF("Entha Account / Cash-la less aaganum?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
+ exp:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaar selavu?",t:"chips",o:WHO()},{k:"cat",l:"Enna selavu?",t:"chips",o:getCats().map(c=>[c,c])},...ACCF("Entha Account / Cash-la less aaganum?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
  sav:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaar save panninaanga?",t:"chips",o:WHO2()},{k:"type",l:"Enga save / invest?",t:"chips",o:SAVT.map(c=>[c,c])},...ACCF("Entha Account / Cash-la irundhu?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
  inc:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaarukku?",t:"chips",o:WHO()},{k:"type",l:"Enna varumanam?",t:"chips",o:INCS.map(c=>[c,c])},...ACCF("Entha Account / Cash-ku vandhudhu?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
  goals:()=>[{k:"name",l:"Goal peyar (New mobile, AC, Car...)",req:1},{k:"target",l:"Target (₹)",t:"number",req:1},{k:"saved",l:"Ippo saved (₹)",t:"number"},{k:"date",l:"Target date",t:"date"}],
@@ -285,16 +304,71 @@ FLD.acc=()=>[
   {k:"bal",l:"Opening balance (₹) — varavu-la add panna '+ Add' use pannunga",t:"number"},
   {k:"w",l:v=>v.kind==="cash"?"Yaaroda cash?":"Yaaroda bank?",t:"chips",o:v=>v.kind==="cash"?WHO():M4()}
 ];
-const TTL={acc:"Account",exp:"Selavu",sav:"Savings",inc:"Varumanam",goals:"Goal",loans:"Loan"};
+const TTL={acc:"Account",exp:"Selavu",sav:"Savings",inc:"Varavu",goals:"Goal",loans:"Loan"};
 function form(c,e0,def){const isNew=!e0,e=e0||{d:today(),w:me()||"a",...def};
   modal((isNew?"Puthu ":"Edit ")+TTL[c],FLD[c]().map(f=>({...f,v:c==="acc"&&f.k==="bal"&&e0?accBal(e0):e[f.k]})),o=>{const net=c==="acc"&&e0?accBal({...e,bal:0}):0;Object.assign(e,o);if(c==="acc"){if(e0)e.bal=o.bal-net;if(!e.name)e.name=e.kind==="cash"?"Cash":"Bank"}if(isNew)S[c].push(e)},isNew?null:()=>{S[c]=S[c].filter(x=>x!==e)})}
-function settings(){modal("Settings ⚙️",[{k:"a",l:"Unga peyar"},{k:"b",l:"Wife peyar"},{k:"c",l:"Appa peyar"},{k:"d",l:"Amma peyar"},{k:"ia",l:"Unga maasa sambalam (₹)",t:"number"},{k:"ib",l:"Wife maasa sambalam (₹)",t:"number"},{k:"ic",l:"Appa varumanam / pension (₹)",t:"number"},{k:"id2",l:"Amma varumanam / pension (₹)",t:"number"},{k:"et",l:"Emergency fund target (₹)",t:"number"},{k:"es",l:"Emergency fund — thodakka thogai (₹)",t:"number"}].map(f=>({...f,v:S[f.k]??({c:"Appa",d:"Amma"}[f.k])})),o=>Object.assign(S,o))}
+
+function settings(){
+  const m=document.createElement("div");m.className="modal";
+  const fields=[
+    {k:"a",l:"Unga peyar"},{k:"b",l:"Wife peyar"},{k:"c",l:"Appa peyar"},{k:"d",l:"Amma peyar"},
+    {k:"ia",l:"Unga maasa sambalam (₹)",t:"number"},{k:"ib",l:"Wife maasa sambalam (₹)",t:"number"},
+    {k:"ic",l:"Appa varumanam / pension (₹)",t:"number"},{k:"id2",l:"Amma varumanam / pension (₹)",t:"number"},
+    {k:"et",l:"Emergency fund target (₹)",t:"number"},{k:"es",l:"Emergency fund — thodakka thogai (₹)",t:"number"}
+  ];
+  const draw=()=>{
+    const cats=getCats();
+    m.innerHTML=`<div class="sheet">
+      <div class="row"><h2 style="margin:0">Settings ⚙️</h2><button class="ghost sm" id="sx">✕</button></div>
+      <div style="margin-top:12px">
+        ${fields.map(f=>`<label>${f.l}</label><input id="sf_${f.k}" type="${f.t||"text"}" ${f.t==="number"?'inputmode="decimal"':""} value="${esc(S[f.k]??({c:"Appa",d:"Amma"}[f.k]??""))}">`).join("")}
+        <button id="sok" style="width:100%;margin-bottom:16px">Save Settings</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <h2 style="margin:0 0 6px">Expense Categories (Symbol + Name)</h2>
+      <p class="mute" style="margin:0 0 8px">Symbol tap panni (illa type panni) pudhu category add pannunga.</p>
+      <div class="sym-grid">${SYMBOLS.map(s=>`<button type="button" class="sym-btn" data-sym="${s}">${s}</button>`).join("")}</div>
+      <div class="row" style="gap:8px;align-items:flex-end">
+        <div style="width:74px"><label>Symbol</label><input id="csym" value="🧾" style="text-align:center;font-size:18px;margin-bottom:0"></div>
+        <div style="flex:1"><label>Category Name</label><input id="cname" placeholder="e.g. Snacks / Petrol" style="margin-bottom:0"></div>
+        <button type="button" id="cadd" style="padding:11px 14px">+ Add</button>
+      </div>
+      <div class="chips" style="margin-top:12px">${cats.map((c,i)=>`<span class="cat-tag">${esc(c)} <b data-cdel="${i}" title="Remove">✕</b></span>`).join("")}</div>
+    </div>`;
+    m.querySelector("#sx").onclick=()=>m.remove();
+    m.querySelector("#sok").onclick=()=>{
+      fields.forEach(f=>{const e=m.querySelector("#sf_"+f.k);S[f.k]=f.t==="number"?+e.value||0:e.value});
+      m.remove();save();render();
+    };
+    m.querySelectorAll("[data-sym]").forEach(b=>b.onclick=()=>{m.querySelector("#csym").value=b.dataset.sym});
+    m.querySelector("#cadd").onclick=()=>{
+      const sym=(m.querySelector("#csym").value||"🧾").trim();
+      const nm=(m.querySelector("#cname").value||"").trim();
+      if(!nm){m.querySelector("#cname").focus();return}
+      const full=sym+" "+nm;
+      const list=getCats().slice();
+      if(!list.includes(full)){list.push(full);S.cats=list;save();render()}
+      draw();
+    };
+    m.querySelectorAll("[data-cdel]").forEach(b=>b.onclick=()=>{
+      const list=getCats().slice();
+      if(list.length<=1){flash("Kammiya 1 category irukanum");return}
+      list.splice(+b.dataset.cdel,1);
+      S.cats=list;save();render();draw();
+    });
+  };
+  draw();document.body.appendChild(m);
+}
 
 /* ---------- screens ---------- */
-function rowItem(c,x){const nm=c==="sav"?whoS(x.w):who(x.w);const sub=c==="goals"?"":`${esc(nm)} • ${x.d}${x.ac?" • "+esc(accName(x.ac)):""}${x.n?" • "+esc(x.n):""}`;
-  return `<div class="card row" data-edit="${c}:${esc(x.id)}"><div style="min-width:0">${esc(x.cat||x.type)}<div class="mute">${sub}</div></div><span class="amt">${c==="exp"?"−":"+"}${inr(x.amt)}</span></div>`}
+function rowItem(c,x,showBadge=false){
+  const nm=c==="sav"?whoS(x.w):who(x.w);
+  const badge=showBadge?`<span class="pill" style="margin-right:6px">${c==="exp"?"Selavu":c==="inc"?"Varavu":"Savings"}</span>`:"";
+  const sub=`${esc(nm)} • ${x.d}${x.ac?" • "+esc(accName(x.ac)):""}${x.n?" • "+esc(x.n):""}`;
+  return `<div class="card row" data-edit="${c}:${esc(x.id)}"><div style="min-width:0">${badge}${esc(x.cat||x.type)}<div class="mute">${sub}</div></div><span class="amt ${c==="inc"?"pos":""}">${c==="exp"?"−":"+"}${inr(x.amt)}</span></div>`;
+}
 const byDate=a=>a.slice().sort((x,y)=>(y.d||"").localeCompare(x.d||"")||String(y.id).localeCompare(String(x.id)));
-const catBars=(E)=>{const t={};E.forEach(e=>t[e.cat]=(t[e.cat]||0)+e.amt);const tot=sum(E);return Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div><div class="row"><span>${esc(c)}</span><span class="amt">${inr(v)}</span></div><div class="bar"><i style="width:${pct(v,tot)}%"></i></div></div>`).join("")};
+const catBars=(E,key="cat")=>{const t={};E.forEach(e=>{const k=e[key]||"Other";t[k]=(t[k]||0)+e.amt});const tot=sum(E);return Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div><div class="row"><span>${esc(c)}</span><span class="amt">${inr(v)}</span></div><div class="bar"><i style="width:${pct(v,tot)}%"></i></div></div>`).join("")};
 
 function home(){
   const I=income(mon),E=inM(S.exp,mon),sp=sum(E),sv=sum(inM(S.sav,mon)),em=emi(),left=I-sp-em-sv,by=k=>sum(E.filter(e=>e.w===k));
@@ -302,22 +376,35 @@ function home(){
     const v=incOf(k,mon),s=by(k),b=v-s;
     return `<tr><td><b>${esc(n)}</b></td><td>${inr(v)}</td><td>${inr(s)}</td><td class="amt ${b<0?"neg":"pos"}">${inr(b)}</td></tr>`;
   }).join("");
+  const cashTot=S.acc.filter(a=>a.kind==="cash").reduce((s,a)=>s+accBal(a),0);
+  const bankTot=S.acc.filter(a=>a.kind!=="cash").reduce((s,a)=>s+accBal(a),0);
+  const ef=emSaved();
   return `<div class="hero"><div class="mute">${monName(mon)} — meedham</div><div class="big">${inr(left)}</div>
   <div class="bar"><i style="width:${pct(sp+em+sv,I)}%"></i></div>
   <div class="stats"><div>Varumanam<b>${inr(I)}</b></div><div>Selavu<b>${inr(sp)}</b></div><div>Savings<b>${inr(sv)}</b></div><div>EMI<b>${inr(em)}</b></div></div></div>
-  <div class="qa"><button data-q="exp">🧾 Selavu</button><button data-q="sav">💰 Savings</button><button data-q="inc">💼 Varumanam</button></div>
+  <div class="qa"><button data-q="exp">🧾 Selavu</button><button data-q="inc">💼 Varavu</button><button data-q="sav">💰 Savings</button></div>
   <div class="card"><table class="ptbl"><thead><tr><th>Name</th><th>Varavu</th><th>Selavu</th><th>Balance</th></tr></thead><tbody>${pRows}</tbody></table>
   <div class="mute" style="text-align:center;margin-top:8px">Savings rate: <b>${pct(sv,I)}%</b> of income</div></div>
-  ${accCard()}${emCard()}
-  ${E.length?`<h2>Enga selavu aachu</h2><div class="card">${catBars(E)}</div>`:""}
-  ${inM(S.inc,mon).length?`<h2>Varumanam</h2>`+byDate(inM(S.inc,mon)).map(x=>rowItem("inc",x)).join(""):""}
-  <h2>Latest</h2>`+(S.exp.length?byDate(S.exp).slice(0,5).map(x=>rowItem("exp",x)).join(""):`<div class="card mute">Innum selavu illa. Keezha ➕ press panni muthal selavu add pannunga.</div>`)}
+  <div class="card" data-t="bank" style="cursor:pointer"><div class="three"><div><span class="mute">💵 Cash</span><b>${inr(cashTot)}</b></div><div><span class="mute">🏦 Bank</span><b>${inr(bankTot)}</b></div><div><span class="mute">Mothham</span><b>${inr(cashTot+bankTot)}</b></div></div></div>
+  ${S.et?`<div class="card" data-t="sav" style="cursor:pointer"><div class="row"><b>🛡️ Emergency fund</b><span class="pill">${pct(ef,S.et)}%</span></div><div class="bar g"><i style="width:${pct(ef,S.et)}%"></i></div><div class="row mute"><span>${inr(ef)} / ${inr(S.et)}</span><span>Tap to view ›</span></div></div>`:""}`;
+}
 
 function expTab(){
   const E=inM(S.exp,mon),L=byDate(flt==="all"?E:E.filter(e=>e.w===flt));
   return `<div class="chips">${[["all","Ellarum"],...WHO()].map(([k,n])=>`<button class="chip ${flt===k?"on":""}" data-f="${k}">${esc(n)}</button>`).join("")}</div>
   <div class="card row"><div><div class="mute">Mothha selavu</div><b style="font-size:22px">${inr(sum(L))}</b></div><span class="mute">${L.length} entries</span></div>
-  ${L.length?`<div class="card">${catBars(L)}</div>`:""}`+(L.length?L.map(x=>rowItem("exp",x)).join(""):`<div class="card mute">Intha maasam selavu illa.</div>`)+`<p class="mute">Edit / delete panna entry mela tap pannunga.</p>`}
+  ${L.length?`<div class="card">${catBars(L,"cat")}</div>`:""}
+  <h2>Selavu Transactions</h2>`+(L.length?L.map(x=>rowItem("exp",x)).join(""):`<div class="card mute">Intha maasam selavu illa.</div>`)+`<p class="mute">Edit / delete panna entry mela tap pannunga.</p>`;
+}
+
+function incTab(){
+  const M=inM(S.inc,mon),L=byDate(iflt==="all"?M:M.filter(e=>e.w===iflt));
+  const bTot=iflt==="all"?base():baseOf(iflt);
+  return `<div class="chips">${[["all","Ellarum"],...WHO()].map(([k,n])=>`<button class="chip ${iflt===k?"on":""}" data-if="${k}">${esc(n)}</button>`).join("")}</div>
+  <div class="card"><div class="three" style="grid-template-columns:1fr 1fr"><div><span class="mute">Maasa Sambalam</span><b>${inr(bTot)}</b></div><div><span class="mute">Extra Varavu</span><b>${inr(sum(L))}</b></div></div></div>
+  ${L.length?`<div class="card">${catBars(L,"type")}</div>`:""}
+  <h2>Varavu Transactions</h2>`+(L.length?L.map(x=>rowItem("inc",x)).join(""):`<div class="card mute">Intha maasam extra varavu entries illa.</div>`)+`<p class="mute">Edit / delete panna entry mela tap pannunga.</p>`;
+}
 
 function savTab(){
   const M=inM(S.sav,mon),t={};S.sav.forEach(x=>t[x.type]=(t[x.type]||0)+x.amt);const tot=sum(S.sav);
@@ -325,7 +412,25 @@ function savTab(){
   ${emCard()}
   <h2>Enga save aagudhu</h2><div class="card">${Object.keys(t).length?Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><div class="row"><span>${esc(k)}</span><span class="amt">${inr(v)}</span></div><div class="bar"><i style="width:${pct(v,tot)}%"></i></div></div>`).join(""):'<span class="mute">Innum savings add pannala. SIP, gold, FD, chit — ethavum add pannalaam.</span>'}</div>
   <div class="qa" style="grid-template-columns:1fr 1fr"><button data-q="sav">+ Savings / Investment</button><button data-q="em">+ Emergency fund</button></div>
-  <h2>${monName(mon)}</h2>`+(M.length?byDate(M).map(x=>rowItem("sav",x)).join(""):'<div class="card mute">Intha maasam entries illa.</div>')}
+  <h2>Savings Transactions (${monName(mon)})</h2>`+(M.length?byDate(M).map(x=>rowItem("sav",x)).join(""):'<div class="card mute">Intha maasam entries illa.</div>');
+}
+
+function bankTab(){
+  const t=l=>l.reduce((s,a)=>s+accBal(a),0),cash=S.acc.filter(a=>a.kind==="cash"),bank=S.acc.filter(a=>a.kind!=="cash");
+  const allTx=[
+    ...S.exp.filter(x=>x.ac).map(x=>({...x,_c:"exp"})),
+    ...S.inc.filter(x=>x.ac).map(x=>({...x,_c:"inc"})),
+    ...S.sav.filter(x=>x.ac).map(x=>({...x,_c:"sav"}))
+  ];
+  const filteredTx=byDate(acflt==="all"?allTx:allTx.filter(x=>String(x.ac)===String(acflt)));
+  return `<h2 style="margin-top:6px">Bank & Cash Accounts 🏦</h2>
+  <div class="card"><div class="three"><div><span class="mute">💵 Cash</span><b>${inr(t(cash))}</b></div><div><span class="mute">🏦 Bank</span><b>${inr(t(bank))}</b></div><div><span class="mute">Mothham</span><b>${inr(t(S.acc))}</b></div></div></div>
+  ${S.acc.map(a=>`<div class="card row" data-edit="acc:${esc(a.id)}"><div style="min-width:0">${a.kind==="cash"?"💵":"🏦"} <b>${esc(a.name)}</b><div class="mute">${esc(who(a.w))}</div></div><div class="row" style="gap:8px"><span class="amt ${accBal(a)<0?"neg":""}">${inr(accBal(a))}</span><button class="sm" data-acadd="${esc(a.id)}">+ Add</button></div></div>`).join("")}
+  <button class="ghost" data-q="acc" style="width:100%;margin-bottom:14px">+ Cash / Bank account add</button>
+  ${S.acc.length?`<h2>Account Transactions</h2>
+  <div class="chips">${[["all","All Accounts"],...S.acc.map(a=>[String(a.id),(a.kind==="cash"?"💵 ":"🏦 ")+a.name])].map(([id,nm])=>`<button class="chip ${String(acflt)===String(id)?"on":""}" data-acf="${esc(id)}">${esc(nm)}</button>`).join("")}</div>
+  ${filteredTx.length?filteredTx.slice(0,40).map(x=>rowItem(x._c,x,true)).join(""):'<div class="card mute">Intha account-la transactions illa.</div>'}`:""}`;
+}
 
 function goals(){return `<h2 style="margin-top:6px">Goals 🎯</h2>`+(S.goals.map((g,i)=>{const left=g.target-g.saved;let t="";
   if(left<=0)t="🎉 Goal mudinjachu!";else if(g.date){const mo=Math.max(1,Math.ceil((new Date(g.date)-new Date())/2.6e9));t=`Date-kulla mudikka maasam <b>${inr(left/mo)}</b> save pannanum.`}
@@ -350,7 +455,7 @@ function assistant(){
   const E=inM(S.exp,today().slice(0,7)),t=sum(E);if(t){const o={};E.forEach(e=>o[e.cat]=(o[e.cat]||0)+e.amt);const[c,v]=Object.entries(o).sort((a,b)=>b[1]-a[1])[0];tips.push(`📊 Intha maasam adhigam selavu: ${esc(c)} — ${inr(v)} (${pct(v,t)}%).`)}
   const r=pct(sum(inM(S.sav,today().slice(0,7))),inc);if(S.sav.length)tips.push(`💰 Intha maasam income-la ${r}% save pannirukeenga. ${r>=20?"Super!":"20% target vechukalaam."}`);
   return `<h2 style="margin-top:6px">AI Assistant ✨</h2><p class="mute">Ungal numbers vachu suggestion. Idhu guidance mattum — guaranteed profit illa; investment mudivu ungaludaiyadhu.</p>`+tips.map(t=>`<div class="card"><div class="tip">${t}</div></div>`).join("")+
-  `<button data-exp="1" style="width:100%;margin-bottom:8px">📤 Export (Excel / CSV)</button><div class="qa" style="grid-template-columns:1fr 1fr"><button class="ghost" data-set="1">⚙️ Settings</button><button class="ghost" id="rs">Reset all</button></div>`}
+  `<button data-exp="1" style="width:100%;margin-bottom:8px">📤 Export All (Excel / CSV)</button><div class="qa" style="grid-template-columns:1fr 1fr"><button class="ghost" data-set="1">⚙️ Settings</button><button class="ghost" id="rs">Reset all</button></div>`}
 
 const evalX=s=>{const t=s.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/(\d+\.?\d*)%/g,"($1/100)");if(!t||!/^[0-9+\-*\/().\s]+$/.test(t))return null;try{const v=Function('"use strict";return ('+t+')')();return isFinite(v)?Math.round(v*1e8)/1e8:null}catch(e){return null}};
 const emiCalc=(p,rate,n)=>{if(!p||!n)return{emi:0,tot:0,int:0};const r=rate/1200,emi=r?p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):p/n;return{emi,tot:emi*n,int:emi*n-p}};
@@ -380,55 +485,123 @@ function calcWire(all){
   all("[data-es]",b=>b.onclick=()=>{const x=lastX(),c=emiCalc(x.p,x.rate,emiN(x));if(!c.emi){flash("Mudhalla amount, interest, kaalam podunga");return}modal("EMI plan save",[{k:"name",l:"Peyar (e.g. Car loan 5 yr)",req:1}],o=>S.calc.push({kind:"emi",name:o.name,p:x.p,rate:x.rate,n:x.n,u:x.u,emi:Math.round(c.emi),ts:Date.now(),d:today()}))});
   all("[data-ea]",b=>b.onclick=()=>{const c=b.dataset.ea==="last"?lastX():S.calc.find(x=>String(x.id)===b.dataset.ea);if(!c)return;const e=emiCalc(c.p,c.rate,emiN(c)).emi;if(!e){flash("Mudhalla amount, interest, kaalam podunga");return}modal("Loan-ah serkka",[{k:"name",l:"Loan peyar",v:c.name||"",req:1}],o=>{S.loans.push({name:o.name,out:c.p,orig:c.p,emi:Math.round(e),rate:c.rate});tab="loans"})});
 }
-function exportCSV(){
-  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"',rows=[["Type","Date","Yaar","Category","Thogai","Note"]];
-  S.exp.forEach(x=>rows.push(["Selavu",x.d,who(x.w),x.cat,x.amt,x.n]));
-  S.sav.forEach(x=>rows.push(["Savings",x.d,whoS(x.w),x.type,x.amt,x.n]));
-  S.inc.forEach(x=>rows.push(["Varumanam",x.d,who(x.w),x.type,x.amt,x.n]));
-  S.goals.forEach(g=>rows.push(["Goal","","",g.name,g.saved,"Target "+g.target+" "+(g.date||"")]));
-  S.loans.forEach(l=>rows.push(["Loan","","",l.name,l.out,"EMI "+l.emi+", "+(l.rate||0)+"%"]));
+function exportCSV(filteredList=null){
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"',rows=[["Type","Date","Yaar","Category","Account","Thogai","Note"]];
+  if(filteredList){
+    filteredList.forEach(x=>rows.push([x._c==="exp"?"Selavu":x._c==="inc"?"Varavu":"Savings",x.d,whoS(x.w),x.cat||x.type,accName(x.ac),x.amt,x.n]));
+  }else{
+    S.exp.forEach(x=>rows.push(["Selavu",x.d,who(x.w),x.cat,accName(x.ac),x.amt,x.n]));
+    S.sav.forEach(x=>rows.push(["Savings",x.d,whoS(x.w),x.type,accName(x.ac),x.amt,x.n]));
+    S.inc.forEach(x=>rows.push(["Varumanam",x.d,who(x.w),x.type,accName(x.ac),x.amt,x.n]));
+    S.goals.forEach(g=>rows.push(["Goal","","",g.name,"",g.saved,"Target "+g.target+" "+(g.date||"")]));
+    S.loans.forEach(l=>rows.push(["Loan","","",l.name,"",l.out,"EMI "+l.emi+", "+(l.rate||0)+"%"]));
+  }
   const blob=new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv;charset=utf-8;"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="K-M-Family-"+today()+".csv";a.click();
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(filteredList?"K-M-Filtered-":"K-M-Family-")+today()+".csv";a.click();
   URL.revokeObjectURL(a.href);flash("✓ Export ready");
 }
+
 const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-let rf=today().slice(0,7)+"-01",rt=today();
+function getFilteredReportItems(){
+  const allItems=[
+    ...S.exp.map(x=>({...x,_c:"exp",_cat:x.cat||"Other"})),
+    ...S.inc.map(x=>({...x,_c:"inc",_cat:x.type||"Other"})),
+    ...S.sav.map(x=>({...x,_c:"sav",_cat:x.type||"Other"}))
+  ];
+  return allItems.filter(x=>{
+    if(x.d&&(x.d<rf||x.d>rt))return false;
+    if(rType!=="all"&&x._c!==rType)return false;
+    if(rWho!=="all"&&x.w!==rWho)return false;
+    if(rCat!=="all"&&x._cat!==rCat)return false;
+    if(rAcc!=="all"){
+      if(rAcc==="bank"){const a=accObj(x.ac);if(!a||a.kind==="cash")return false}
+      else if(rAcc==="cash"){const a=accObj(x.ac);if(!a||a.kind!=="cash")return false}
+      else if(String(x.ac)!==String(rAcc))return false;
+    }
+    return true;
+  });
+}
+
 function repTab(){
-  const inR=a=>a.filter(x=>x.d&&x.d>=rf&&x.d<=rt),E=inR(S.exp),V=inR(S.sav),N=inR(S.inc),te=sum(E),tv=sum(V),tn=sum(N);
-  const bars=(rows,tot)=>rows.map(([k,v])=>`<div><div class="row"><span>${esc(k)}</span><span class="amt">${inr(v)}</span></div><div class="bar"><i style="width:${pct(v,tot)}%"></i></div></div>`).join("");
+  const items=getFilteredReportItems();
+  const E=items.filter(x=>x._c==="exp"),N=items.filter(x=>x._c==="inc"),V=items.filter(x=>x._c==="sav");
+  const te=sum(E),tn=sum(N),tv=sum(V),net=tn-te;
+
+  // Dynamic category options based on rType
+  const allCatSet=new Set([
+    ...(rType==="all"||rType==="exp"?[...getCats(),...S.exp.map(x=>x.cat)]:[]),
+    ...(rType==="all"||rType==="inc"?[...INCS,...S.inc.map(x=>x.type)]:[]),
+    ...(rType==="all"||rType==="sav"?[...SAVT,...S.sav.map(x=>x.type)]:[])
+  ].filter(Boolean));
+  const catOpts=[["all","All Categories"],...[...allCatSet].map(c=>[c,c])];
+  if(rCat!=="all"&&!allCatSet.has(rCat))rCat="all";
+
+  const accOpts=[
+    ["all","All Bank / Cash"],
+    ["bank","🏦 All Banks"],
+    ["cash","💵 All Cash"],
+    ...S.acc.map(a=>[String(a.id),(a.kind==="cash"?"💵 ":"🏦 ")+a.name+" ("+who(a.w)+")"])
+  ];
+
   const pRows=WHO().map(([k,n])=>{
-    const v=sum(N.filter(x=>x.w===k)),s=sum(E.filter(x=>x.w===k)),b=v-s;
-    if(!v&&!s)return "";
+    const v=sum(N.filter(x=>x.w===k)),s=sum(E.filter(x=>x.w===k)),sv=sum(V.filter(x=>x.w===k)),b=v-s;
+    if(!v&&!s&&!sv)return "";
     return `<tr><td><b>${esc(n)}</b></td><td>${inr(v)}</td><td>${inr(s)}</td><td class="amt ${b<0?"neg":"pos"}">${inr(b)}</td></tr>`;
   }).join("");
-  const t={};V.forEach(x=>t[x.type]=(t[x.type]||0)+x.amt);const sv=Object.entries(t).sort((a,b)=>b[1]-a[1]);
-  const D={},M={},g=(o,k)=>o[k]=o[k]||{e:0,s:0,n:0};
-  E.forEach(x=>{g(D,x.d).e+=x.amt;g(M,x.d.slice(0,7)).e+=x.amt});V.forEach(x=>{g(D,x.d).s+=x.amt;g(M,x.d.slice(0,7)).s+=x.amt});N.forEach(x=>{g(M,x.d.slice(0,7)).n+=x.amt});
-  const dk=Object.keys(D).sort().reverse(),mk=Object.keys(M).sort().reverse(),mx=Math.max(1,...dk.map(k=>D[k].e));
-  const Q=[["1","Inniku"],["7","7 naal"],["30","30 naal"],["m","Intha maasam"],["lm","Kadantha maasam"],["y","Intha varusham"]];
-  return `<h2 style="margin-top:6px">Reports 📊</h2><div class="chips">${Q.map(([k,n])=>`<button class="chip" data-rq="${k}">${n}</button>`).join("")}</div>
-  <div class="row" style="gap:10px"><div style="flex:1"><label>From</label><input id="rf" type="date" value="${rf}"></div><div style="flex:1"><label>To</label><input id="rt" type="date" value="${rt}"></div></div>
-  <div class="card"><div class="three"><div><span class="mute">Selavu</span><b>${inr(te)}</b></div><div><span class="mute">Savings</span><b>${inr(tv)}</b></div><div><span class="mute">Varumanam entries</span><b>${inr(tn)}</b></div></div></div>`+
-  (!E.length&&!V.length&&!N.length?'<div class="card mute">Intha date range-la entries illa.</div>':
-  (pRows?`<h2>Yaar evlo (Varavu / Selavu)</h2><div class="card"><table class="ptbl"><thead><tr><th>Name</th><th>Varavu</th><th>Selavu</th><th>Balance</th></tr></thead><tbody>${pRows}</tbody></table></div>`:"")+
-  (E.length?`<h2>Category-wise selavu</h2><div class="card">${catBars(E)}</div>`:"")+
-  (sv.length?`<h2>Savings — enga</h2><div class="card">${bars(sv,tv)}</div>`:"")+
-  (mk.length>1?`<h2>Maasam-wise</h2>`+mk.map(m=>`<div class="card"><b>${monName(m)}</b><div class="three" style="margin-top:6px"><div><span class="mute">Selavu</span><b>${inr(M[m].e)}</b></div><div><span class="mute">Savings</span><b>${inr(M[m].s)}</b></div><div><span class="mute">Varumanam</span><b>${inr(M[m].n)}</b></div></div></div>`).join(""):"")+
-  `<h2>Date-wise</h2>`+dk.slice(0,45).map(k=>`<div class="card"><div class="row"><b>${k}</b><span class="mute">Savings ${inr(D[k].s)}</span></div><div class="row"><span>Selavu</span><span class="amt">${inr(D[k].e)}</span></div><div class="bar"><i style="width:${pct(D[k].e,mx)}%"></i></div></div>`).join(""))}
-function accCard(){const t=l=>l.reduce((s,a)=>s+accBal(a),0),cash=S.acc.filter(a=>a.kind==="cash"),bank=S.acc.filter(a=>a.kind!=="cash");
-  return `<h2>💰 Panam enga irukku</h2><div class="card"><div class="three"><div><span class="mute">💵 Cash</span><b>${inr(t(cash))}</b></div><div><span class="mute">🏦 Bank</span><b>${inr(t(bank))}</b></div><div><span class="mute">Mothham</span><b>${inr(t(S.acc))}</b></div></div></div>`+
-  S.acc.map(a=>`<div class="card row" data-edit="acc:${esc(a.id)}"><div style="min-width:0">${a.kind==="cash"?"💵":"🏦"} ${esc(a.name)}<div class="mute">${esc(who(a.w))}</div></div><div class="row" style="gap:8px"><span class="amt ${accBal(a)<0?"neg":""}">${inr(accBal(a))}</span><button class="sm" data-acadd="${esc(a.id)}">+ Add</button></div></div>`).join("")+
-  `<button class="ghost sm" data-q="acc" style="margin-bottom:12px">+ Cash / Bank account add</button>`}
+
+  const bars=(rows,tot)=>rows.map(([k,v])=>`<div><div class="row"><span>${esc(k)}</span><span class="amt">${inr(v)}</span></div><div class="bar"><i style="width:${pct(v,tot)}%"></i></div></div>`).join("");
+  const accMap={};
+  items.forEach(x=>{const nm=x.ac?accName(x.ac):"Unassigned";accMap[nm]=(accMap[nm]||0)+(+x.amt||0)});
+  const accRows=Object.entries(accMap).sort((a,b)=>b[1]-a[1]),accTot=sum(items);
+
+  const Q=[["1","Inniku"],["7","7 naal"],["30","30 naal"],["m","Intha maasam"],["lm","Kadantha maasam"],["y","Intha varusham"],["all","Ellam"]];
+  const sortedItems=byDate(items);
+
+  return `<div class="row" style="margin-top:6px"><h2 style="margin:0">Reports (Multi-Filter) 📊</h2><button class="ghost sm" id="rreset">Reset</button></div>
+  <div class="chips">${Q.map(([k,n])=>`<button class="chip" data-rq="${k}">${n}</button>`).join("")}</div>
+  <div class="card">
+    <div class="fgrid">
+      <div><label>From Date</label><input id="rf" type="date" value="${rf}"></div>
+      <div><label>To Date</label><input id="rt" type="date" value="${rt}"></div>
+      <div><label>Varavu / Selavu</label><select id="rtype">${[["all","Ellam (All)"],["exp","🧾 Selavu"],["inc","💼 Varavu"],["sav","💰 Savings"]].map(([v,n])=>`<option value="${v}" ${rType===v?"selected":""}>${n}</option>`).join("")}</select></div>
+      <div><label>Yaar (Person)</label><select id="rwho">${[["all","Ellarum"],...WHO()].map(([v,n])=>`<option value="${v}" ${rWho===v?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
+      <div><label>Category</label><select id="rcat">${catOpts.map(([v,n])=>`<option value="${esc(v)}" ${rCat===v?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
+      <div><label>Bank / Cash</label><select id="racc">${accOpts.map(([v,n])=>`<option value="${esc(v)}" ${String(rAcc)===String(v)?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="stats" style="margin-top:0;color:var(--ink)">
+      <div><span class="mute">Varavu</span><b style="color:var(--em)">${inr(tn)}</b></div>
+      <div><span class="mute">Selavu</span><b style="color:var(--bad)">${inr(te)}</b></div>
+      <div><span class="mute">Savings</span><b style="color:var(--gold)">${inr(tv)}</b></div>
+      <div><span class="mute">Net</span><b style="color:${net<0?"var(--bad)":"var(--em)"}">${inr(net)}</b></div>
+    </div>
+    <div class="row mute" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">
+      <span>${sortedItems.length} matching entries</span>
+      <button class="ghost sm" id="rexp">📤 Export Filtered</button>
+    </div>
+  </div>
+  ${!sortedItems.length?'<div class="card mute">Intha filter-la entries illa.</div>':`
+    ${pRows?`<h2>Yaar evlo (Varavu / Selavu)</h2><div class="card"><table class="ptbl"><thead><tr><th>Name</th><th>Varavu</th><th>Selavu</th><th>Balance</th></tr></thead><tbody>${pRows}</tbody></table></div>`:""}
+    ${E.length?`<h2>Selavu Category-wise</h2><div class="card">${catBars(E,"_cat")}</div>`:""}
+    ${N.length?`<h2>Varavu Type-wise</h2><div class="card">${catBars(N,"_cat")}</div>`:""}
+    ${V.length?`<h2>Savings Type-wise</h2><div class="card">${catBars(V,"_cat")}</div>`:""}
+    ${accRows.length?`<h2>Bank / Cash-wise</h2><div class="card">${bars(accRows,accTot)}</div>`:""}
+    <h2>Matching Entries (${sortedItems.length})</h2>
+    ${sortedItems.slice(0,100).map(x=>rowItem(x._c,x,true)).join("")}
+  `}`;
+}
+
 function emCard(){const ef=emSaved();return S.et?`<div class="card"><div class="row"><b>🛡️ Emergency fund</b><span class="pill">${pct(ef,S.et)}%</span></div><div class="bar g"><i style="width:${pct(ef,S.et)}%"></i></div><div class="row mute"><span>${inr(ef)} / ${inr(S.et)}</span><span><button class="sm" data-q="em">+ Add</button> <button class="ghost sm" data-em="1">Target</button></span></div></div>`:`<div class="card"><b>🛡️ Emergency fund</b><p class="mute" style="margin:4px 0 10px">Innum set pannala. Target-ai neengale set pannunga.</p><button class="sm" data-em="1">Target set pannu</button></div>`}
 function setup(){
   $("#app").innerHTML=`<div class="brand">K <b>❤️</b> M<small>Family</small></div><h1 style="margin-top:16px">Vanakkam 🌿</h1><p class="mute">Oru thadava fill pannunga. Veetu selavu theriyalana paravaala — inimel track pannalaam.</p>
   <div class="card"><label>Unga peyar</label><input id="a" value="K"><label>Wife peyar</label><input id="b" value="M"><label>Appa peyar</label><input id="c" value="Appa"><label>Amma peyar</label><input id="d" value="Amma">
   <label>Unga maasa varumanam (₹)</label><input id="ia" type="number" inputmode="decimal"><label>Wife maasa varumanam (₹)</label><input id="ib" type="number" inputmode="decimal"><label>Appa varumanam / pension (₹, illana 0)</label><input id="ic" type="number" inputmode="decimal"><label>Amma varumanam / pension (₹, illana 0)</label><input id="id2" type="number" inputmode="decimal">
-  <label>Emergency fund target (₹) — optional, pinnaadi Home-la set pannalaam</label><input id="et" type="number" inputmode="decimal">
+  <label>Emergency fund target (₹) — optional, pinnaadi set pannalaam</label><input id="et" type="number" inputmode="decimal">
   <label>Emergency fund-la ippo irukkura thogai (₹) — optional</label><input id="es" type="number" inputmode="decimal">
   <button id="go" style="width:100%">Start tracking</button></div>`;
   $("#go").onclick=()=>{const v=i=>+$(i).value||0;
-    S={a:$("#a").value||"K",b:$("#b").value||"M",ia:v("#ia"),ib:v("#ib"),c:$("#c").value||"Appa",d:$("#d").value||"Amma",ic:v("#ic"),id2:v("#id2"),et:v("#et"),es:v("#es"),start:today(),...emptyR()};
+    S={a:$("#a").value||"K",b:$("#b").value||"M",ia:v("#ia"),ib:v("#ib"),c:$("#c").value||"Appa",d:$("#d").value||"Amma",ic:v("#ic"),id2:v("#id2"),et:v("#et"),es:v("#es"),cats:DEFAULT_CATS.slice(),start:today(),...emptyR()};
     P=split(S);R={};COLS.forEach(c=>R[c]=S[c]);save();render()}}
 
 function render(){
@@ -437,10 +610,10 @@ function render(){
   if(!ready){$("#app").innerHTML='<div class="brand">K <b>❤️</b> M<small>Family</small></div><p class="mute">Ungal family data load aagudhu…</p>';return}
   if(!S){setup();return}
   if(!me()&&!asked){asked=true;const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="sheet"><h2 style="margin-top:0">Idhu yaaroda phone?</h2><div class="chips"><button class="chip" data-m="a">${esc(S.a)}</button><button class="chip" data-m="b">${esc(S.b)}</button></div></div>`;document.body.appendChild(m);m.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("kudumbam.me",b.dataset.m)}catch(e){}m.remove()})}
-  const T=[["home","🏠","Home"],["exp","🧾","Selavu"],["sav","💰","Savings"],["goals","🎯","Goals"],["loans","🏦","Loans"],["ai","✨","AI"]];
-  const V={home,exp:expTab,sav:savTab,goals,loans,ai:assistant,calc:calcTab,rep:repTab}[tab]();
-  const mn=["home","exp","sav"].includes(tab)?`<div class="mon"><button data-mp="-1" aria-label="Previous month">‹</button>${monName(mon)}<button data-mp="1" aria-label="Next month">›</button></div>`:"";
-  $("#app").innerHTML=`<div class="top"><div class="brand">K <b>❤️</b> M<small>Family</small></div><div><button class="ghost sm" data-tab="rep" aria-label="Reports">📊</button> <button class="ghost sm" data-tab="calc" aria-label="Calculators">🧮</button> <button class="ghost sm" data-set="1" aria-label="Settings">⚙️</button></div></div>${mn}${V}${["calc","rep"].includes(tab)?"":'<button class="fab" id="fab" aria-label="Add">+</button>'}<nav><div>${T.map(t=>`<button class="${tab===t[0]?"on":""}" data-t="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join("")}</div></nav>`;
+  const T=[["home","🏠","Home"],["exp","🧾","Selavu"],["inc","💼","Varavu"],["sav","💰","Savings"],["bank","🏦","Bank/Cash"],["goals","🎯","Goals"],["loans","💳","Loans"]];
+  const V={home,exp:expTab,inc:incTab,sav:savTab,bank:bankTab,goals,loans,ai:assistant,calc:calcTab,rep:repTab}[tab]();
+  const mn=["home","exp","inc","sav"].includes(tab)?`<div class="mon"><button data-mp="-1" aria-label="Previous month">‹</button>${monName(mon)}<button data-mp="1" aria-label="Next month">›</button></div>`:"";
+  $("#app").innerHTML=`<div class="top"><div class="brand">K <b>❤️</b> M<small>Family</small></div><div class="top-btns"><button class="ghost" data-tab="ai" aria-label="AI">✨</button><button class="ghost" data-tab="rep" aria-label="Reports">📊</button><button class="ghost" data-tab="calc" aria-label="Calculators">🧮</button><button class="ghost" data-set="1" aria-label="Settings">⚙️</button></div></div>${mn}${V}${["calc","rep"].includes(tab)?"":'<button class="fab" id="fab" aria-label="Add">+</button>'}<nav><div>${T.map(t=>`<button class="${tab===t[0]?"on":""}" data-t="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join("")}</div></nav>`;
   wire();
 }
 function wire(){
@@ -448,22 +621,31 @@ function wire(){
   all("[data-t]",b=>b.onclick=()=>{tab=b.dataset.t;render();scrollTo(0,0)});
   all("[data-mp]",b=>b.onclick=()=>{shift(+b.dataset.mp);render()});
   all("[data-f]",b=>b.onclick=()=>{flt=b.dataset.f;render()});
+  all("[data-if]",b=>b.onclick=()=>{iflt=b.dataset.if;render()});
+  all("[data-acf]",b=>b.onclick=()=>{acflt=b.dataset.acf;render()});
   all("[data-set]",b=>b.onclick=settings);
   all("[data-em]",b=>b.onclick=()=>modal("Emergency fund",[{k:"et",l:"Unga target (₹)",t:"number",v:S.et||""},{k:"es",l:"Ippove irukkura thogai (₹) — illana 0",t:"number",v:S.es||""}],o=>Object.assign(S,o)));
-  const add={home:"exp",exp:"exp",sav:"sav",goals:"goals",loans:"loans",ai:"exp"};
+  const add={home:"exp",exp:"exp",inc:"inc",sav:"sav",bank:"acc",goals:"goals",loans:"loans",ai:"exp"};
   const fb=$("#fab");if(fb)fb.onclick=()=>form(add[tab]);
   all("[data-rq]",b=>b.onclick=()=>{const q=b.dataset.rq,n=new Date(),y=n.getFullYear(),m=n.getMonth(),back=k=>{const d=new Date();d.setDate(d.getDate()-k);return ds(d)};
-    rt=today();if(q==="1")rf=rt;else if(q==="7")rf=back(6);else if(q==="30")rf=back(29);else if(q==="m")rf=rt.slice(0,7)+"-01";else if(q==="lm"){rf=ds(new Date(y,m-1,1));rt=ds(new Date(y,m,0))}else rf=y+"-01-01";render()});
-  if($("#rf"))$("#rf").onchange=e=>{rf=e.target.value||rf;render()};if($("#rt"))$("#rt").onchange=e=>{rt=e.target.value||rt;render()};
+    rt=today();if(q==="1")rf=rt;else if(q==="7")rf=back(6);else if(q==="30")rf=back(29);else if(q==="m")rf=rt.slice(0,7)+"-01";else if(q==="lm"){rf=ds(new Date(y,m-1,1));rt=ds(new Date(y,m,0))}else if(q==="y")rf=y+"-01-01";else{rf="2000-01-01";rt="2099-12-31"}render()});
+  if($("#rf"))$("#rf").onchange=e=>{rf=e.target.value||rf;render()};
+  if($("#rt"))$("#rt").onchange=e=>{rt=e.target.value||rt;render()};
+  if($("#rtype"))$("#rtype").onchange=e=>{rType=e.target.value;rCat="all";render()};
+  if($("#rwho"))$("#rwho").onchange=e=>{rWho=e.target.value;render()};
+  if($("#rcat"))$("#rcat").onchange=e=>{rCat=e.target.value;render()};
+  if($("#racc"))$("#racc").onchange=e=>{rAcc=e.target.value;render()};
+  if($("#rreset"))$("#rreset").onclick=()=>{rf=today().slice(0,7)+"-01";rt=today();rType="all";rWho="all";rCat="all";rAcc="all";render()};
+  if($("#rexp"))$("#rexp").onclick=()=>exportCSV(getFilteredReportItems());
   all("[data-tab]",b=>b.onclick=()=>{tab=b.dataset.tab;render();scrollTo(0,0)});
   if(tab==="calc")calcWire(all);
   all("[data-q]",b=>b.onclick=()=>b.dataset.q==="em"?form("sav",null,{type:SAVT[0]}):form(b.dataset.q));
-  all("[data-acadd]",b=>b.onclick=e=>{e.stopPropagation();const a=S.acc.find(x=>String(x.id)===b.dataset.acadd);if(a)form("inc",null,{w:a.w||"a",ac:String(a.id)})});
+  all("[data-acadd]",b=>b.onclick=e=>{e.stopPropagation();const a=accObj(b.dataset.acadd);if(a)form("inc",null,{w:a.w||"a",ac:String(a.id)})});
   all("[data-edit]",b=>b.onclick=()=>{const[c,id]=b.dataset.edit.split(":");const x=S[c].find(i=>String(i.id)===id);if(x)form(c,x)});
   all("[data-gs]",b=>b.onclick=()=>modal("Goal-ku save",[{k:"a",l:"Thogai (₹)",t:"number",req:1}],o=>{S.goals[+b.dataset.gs].saved+=o.a}));
   all("[data-lp]",b=>b.onclick=()=>{const l=S.loans[+b.dataset.lp];if(!l.orig)l.orig=l.out;l.out=Math.max(0,l.out-Math.max(0,l.emi-l.out*(l.rate||0)/1200));save();render()});
   all("[data-lx]",b=>b.onclick=()=>modal("Extra payment",[{k:"a",l:"Thogai (₹)",t:"number",req:1}],o=>{const l=S.loans[+b.dataset.lx];if(!l.orig)l.orig=l.out;l.out=Math.max(0,l.out-o.a)}));
-  all("[data-exp]",b=>b.onclick=exportCSV);
+  all("[data-exp]",b=>b.onclick=()=>exportCSV());
   const rs=$("#rs");if(rs)rs.onclick=()=>{if(!rs.dataset.s){rs.dataset.s=1;rs.textContent="Uruthiya? Marubadi tap";return}resetAll()};
 }
 showPin();
