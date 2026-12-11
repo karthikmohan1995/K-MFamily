@@ -456,6 +456,16 @@ label{font-size:12px;color:var(--mute);display:block;font-weight:500}
 }
 .pin-pad button:active{transform:scale(.9);background:rgba(38,224,155,.18)}
 .pin-err{color:var(--bad);font-size:13px;min-height:20px;margin-top:8px}
+.logo-badge{position:relative;overflow:hidden}
+.logo-badge img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:4px}
+.ripple{position:fixed;width:16px;height:16px;margin:-8px;border-radius:50%;background:#26e09b;pointer-events:none;z-index:40;animation:rip .5s ease-out forwards}
+@keyframes rip{from{opacity:.55}to{opacity:0;transform:scale(6)}}
+.trend{display:flex;gap:8px;margin-top:12px;text-align:center}.trend>div{flex:1}
+.trend p{height:90px;margin:0;display:flex;align-items:flex-end;justify-content:center;gap:3px}
+.trend i{width:10px;border-radius:5px 5px 0 0;background:var(--em);transform-origin:bottom;animation:grow .7s ease both}.trend i+i{background:var(--gold)}
+@keyframes grow{from{transform:scaleY(0)}}
+#pr{display:none}
+@media print{body{background:#fff;color:#000}body>*:not(#pr){display:none!important}#pr{display:block;font-size:11px}#pr h2{color:#000}#pr table{border-collapse:collapse;width:100%}#pr td,#pr th{border:1px solid #999;padding:3px;text-align:left}}
 </style>
 </head>
 <body>
@@ -463,7 +473,7 @@ label{font-size:12px;color:var(--mute);display:block;font-weight:500}
 <div id="app"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+import { getDatabase, ref, set, remove, onValue, update } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
 const APP_PIN = "7956";
 const IDLE_MS = 60000;
@@ -820,16 +830,15 @@ Start directly with the answer in sentence 1 (no "Here is..." or robotic intros)
 LIVE FAMILY DATA:
 ${buildFinanceContext()}`;
 
-  const history=chatMsgs.slice(-6).map(m=>({
-    role:m.role==="user"?"user":"model",
-    parts:[{text:m.role==="user"?m.text:(m.raw||m.html.replace(/<[^>]+>/g," "))}]
-  }));
-
+  const past=chatMsgs.slice(0,-1).filter(m=>m.role==="user"||m.raw).slice(-6);
+  while(past.length&&past[0].role!=="user")past.shift();
+  const history=past.map(m=>({role:m.role==="user"?"user":"model",parts:[{text:m.role==="user"?m.text:m.raw}]}));
   const models=["gemini-3.8-flash","gemini-3.5-flash","gemini-3.5-flash-lite","gemini-flash-latest"];
   for(const mdl of models){
     try{
       const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent`,{
         method:"POST",
+        signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined,
         headers:{
           "Content-Type":"application/json",
           "x-goog-api-key":key
@@ -837,12 +846,12 @@ ${buildFinanceContext()}`;
         body:JSON.stringify({
           systemInstruction:{parts:[{text:sysPrompt}]},
           contents:[...history,{role:"user",parts:[{text:userQ}]}],
-          generationConfig:{temperature:0.65,maxOutputTokens:550}
+          generationConfig:{temperature:0.65,maxOutputTokens:2048}
         })
       });
       if(!res.ok)continue;
       const data=await res.json();
-      const txt=data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      const txt=(data?.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("");
       if(txt)return txt.trim();
     }catch(e){}
   }
@@ -901,7 +910,7 @@ function answerLocalAI(qRaw){
 
   const people=[["a",S.a],["b",S.b],["c",S.c||"Appa"],["d",S.d||"Amma"],["f","Veedu"]];
   for(const [k,nm] of people){
-    if(nm&&q.includes(nm.toLowerCase())){
+    if(nm&&q.split(/[\s,?.!']+/).includes(nm.toLowerCase())){
       const v=incOf(k,targetM),s=sum(E.filter(x=>x.w===k)),svk=sum(SV.filter(x=>x.w===k)),b=v-s-svk;
       const pExp=E.filter(x=>x.w===k);
       let topTxt="";
@@ -1098,7 +1107,7 @@ function sub(c){
       synced[c+"/"+id]=JSON.stringify(clean);
       return clean;
     });
-    rebuild();render();
+    rebuild();render();got[c]=1;migrate();
   },()=>{});
 }
 
@@ -1119,7 +1128,7 @@ function boot(){
         rebuild();save();L0=null;
       }else{P=null}
     }
-    rebuild();render();
+    rebuild();render();got.main=1;migrate();
   },()=>{
     ready=true;
     flash("Database connect aagala — Firebase check pannunga");
@@ -1742,14 +1751,14 @@ function wire(){
     const cb=$("#chatbox");if(cb)cb.scrollTop=cb.scrollHeight;
     const ask=async txt=>{
       const q=String(txt||"").trim();if(!q||aiLoading)return;
-      chatMsgs.push({role:"user",text:q});
+      chatMsgs.push({role:"user",text:q});if($("#aiinp"))$("#aiinp").value="";
       aiLoading=true;render();
       const apiReply=await callGeminiAPI(q);
       aiLoading=false;
       if(apiReply){
         chatMsgs.push({role:"ai",html:fmtAIText(apiReply),raw:apiReply});
       }else{
-        chatMsgs.push({role:"ai",html:answerLocalAI(q)});
+        chatMsgs.push({role:"ai",html:`<span class="mute">⚠️ Gemini connect aagala. App kanakku:</span><br>`+answerLocalAI(q)});
       }
       render();
     };
@@ -1759,7 +1768,7 @@ function wire(){
       send.onclick=()=>ask(inp.value);
       inp.onkeydown=e=>{if(e.key==="Enter")ask(inp.value)};
     }
-    if(clr)clr.onclick=()=>{chatMsgs=[];render()};
+    if(clr)clr.onclick=()=>{if(aiLoading)return;chatMsgs=[];render()};
   }
 
   all("[data-q]",b=>b.onclick=()=>b.dataset.q==="em"?form("sav",null,{type:SAVT[0]}):form(b.dataset.q));
@@ -1792,6 +1801,76 @@ function wire(){
   all("[data-exp]",b=>b.onclick=()=>exportCSV());
   const rs=$("#rs");if(rs)rs.onclick=()=>{if(!rs.dataset.s){rs.dataset.s=1;rs.textContent="Uruthiya? Marubadi tap";return}resetAll()};
 }
+
+/* ===== v2: categories, logos, migration, exports, motion ===== */
+const got={};
+const CATALOG=`🚕|Uber|uber.com;🛺|Ola|olacabs.com;🏍️|Rapido|rapido.bike;🚌|redBus|redbus.in;🚆|IRCTC Train|irctc.co.in|irctc,train;✈️|Flight|goindigo.in|flight,indigo;🚇|Metro & Bus||metro,bus ticket;⛽|Indian Oil|iocl.com;⛽|HP Petrol|hindustanpetroleum.com|hp petrol;⛽|Bharat Petroleum|bharatpetroleum.in|bpcl;⛽|Petrol & Diesel||petrol,diesel;🅿️|Parking||parking;🔧|Vehicle Service||bike service,car service,puncture;
+🍔|Swiggy|swiggy.com;🍕|Zomato|zomato.com;🍕|Domino's|dominos.co.in|dominos,domino's;🍗|KFC|kfc.co.in;🍔|McDonald's|mcdonaldsindia.com|mcdonalds,mcdonald's;☕|Starbucks|starbucks.in;🍛|Hotel & Restaurant||hotel,restaurant,biryani;🥐|Bakery & Sweets||bakery,sweets,cake,puffs;🍵|Tea & Coffee||tea,coffee;
+🛒|DMart|dmart.in;🛒|BigBasket|bigbasket.com;⚡|Blinkit|blinkit.com;⚡|Zepto|zeptonow.com;🛒|Reliance Smart|reliancesmartbazaar.com|reliance smart;🥛|Milk|aavin.tn.gov.in|milk,aavin,paal,curd;🍚|Rice & Provisions||rice,maligai,atta,oil,dal;🥚|Eggs||egg,eggs,muttai;🍗|Chicken||chicken,broiler;🥩|Mutton||mutton;🐟|Fish||fish,meen,prawn;💧|Water Can||water can;
+📦|Amazon|amazon.in;🛍️|Flipkart|flipkart.com;👗|Myntra|myntra.com;👕|Ajio|ajio.com;🛍️|Meesho|meesho.com;💄|Nykaa|nykaa.com;👗|Clothes||dress,clothes,saree,shirt;👟|Footwear||shoes,chappal,footwear;💍|Jewellery||jewellery,jewelry;📱|Electronics & Gadgets||charger,earphone,laptop;🛋️|Furniture & Appliances||furniture,fridge,washing machine;🍳|Kitchen Items||vessel,utensil;
+🎬|Netflix|netflix.com;📺|Amazon Prime|primevideo.com|amazon prime,prime video;⭐|JioHotstar|hotstar.com|hotstar,jiohotstar;▶️|YouTube|youtube.com;🎵|Spotify|spotify.com;📺|SunNXT|sunnxt.com;🎟️|BookMyShow|bookmyshow.com;🍿|Movie||movie,cinema;🎮|Games||game;🏖️|Vacation & Trip||trip,tour,vacation;
+📡|Tata Play|tataplay.com|tata play,tata sky;📡|Sun Direct|sundirect.in;📡|Airtel DTH|airtel.in|airtel dth,airtel digital;📱|Jio|jio.com;📱|Airtel|airtel.in;📱|Vi|myvi.in|vi recharge,vodafone;📱|BSNL|bsnl.co.in;🌐|ACT Fibernet|actcorp.in|act fibernet;💡|Electricity EB|tnebltd.gov.in|eb bill,tneb,current bill,electricity;🔥|Indane Gas|indane.co.in|indane;🔥|Gas Cylinder||gas,cylinder;🚰|Water Tax||water tax;🏛️|Property Tax||property tax;🧾|Income Tax||income tax;
+🏠|House Rent||rent;🏢|Apartment Maintenance||society,apartment maintenance;🔨|Home Repair||repair,plumber,electrician,painting;🧹|House Maid||maid,servant;🧺|Laundry & Ironing||laundry,ironing,dhobi;🪴|Garden||garden,plant;🐶|Pets||pet,dog,cat food;
+🏥|Apollo|apollopharmacy.in|apollo;💊|MedPlus|medplusmart.com|medplus;💊|PharmEasy|pharmeasy.in;🩺|Doctor & Hospital||doctor,hospital,clinic;💊|Medicines||medicine,tablet,pharmacy;🧪|Lab Test||scan,blood test,lab test;🦷|Dental||dental,dentist;👓|Eye Care||spectacles,lens;🏋️|Gym & Fitness||gym,yoga;
+🏫|School Fees||school fee,school fees;🎓|College Fees||college;📖|Tuition||tuition;📚|Books & Stationery||book,stationery,notebook;🍼|Baby Care||diaper,baby;🧸|Toys||toy;💰|Pocket Money||pocket money;
+💇|Salon & Parlour||salon,haircut,parlour;🧴|Cosmetics||cosmetics,cream;🛡️|LIC|licindia.in|lic;❤️|Star Health|starhealth.in;🚗|Vehicle Insurance||vehicle insurance,bike insurance,car insurance;🏦|Bank Charges||bank charge,atm charge;💳|Credit Card Bill||credit card;
+🛕|Temple & Pooja||temple,kovil,pooja;🤲|Donation||donation,charity;🎂|Birthday||birthday;💒|Marriage & Function||marriage,wedding,function,moi;🎆|Festival||diwali,deepavali,pongal,christmas,ramzan;🎁|Gifts||gift;👨‍👩‍👧|Family Support||sent to amma,sent to appa;🕊️|Funeral||funeral;⚖️|Legal & Documents||stamp,registration,passport;📮|Courier||courier;🚬|Personal Habits||cigarette`
+ .split(";").map(r=>{const [e,n,d,k]=r.trim().split("|");return{cat:e+" "+n,e,d:d||"",keys:(k||n.toLowerCase()).split(",")}});
+const KEYS=CATALOG.flatMap(c=>c.keys.map(k=>[new RegExp("(^|[^a-z])"+k+"($|[^a-z])","i"),c,k.length])).sort((a,b)=>b[2]-a[2]);
+const findItem=t=>(KEYS.find(k=>k[0].test(String(t||"")))||[])[1];
+BRAND_PRESETS.length&&(window._oldBrands=BRAND_PRESETS.splice(0));
+const fav=(d,html)=>d?html.replace(/<\/div>$/,`<img alt="" loading="lazy" src="https://www.google.com/s2/favicons?domain=${d}&sz=128" onerror="this.remove()"></div>`):html;
+const oldLogo=renderLogoBadge,oldAcc=renderAccBadge;
+renderLogoBadge=function(cat="",note="",small=false){
+  const c=CATALOG.find(x=>x.cat===cat)||findItem(note);
+  if(!c)return oldLogo(cat,note,small);
+  const h=[...c.cat].reduce((a,ch)=>a+ch.codePointAt(0)*7,0)%360;
+  return fav(c.d,`<div class="logo-badge ${small?"sm":""}" style="background:hsl(${h} 55% 24%)"><span>${c.e}</span></div>`);
+};
+const BANKS=[["sbi|state bank","sbi.co.in"],["hdfc","hdfcbank.com"],["icici","icicibank.com"],["axis","axisbank.com"],["indian overseas|iob","iob.in"],["indian bank","indianbank.in"],["canara","canarabank.com"],["kvb|karur","kvb.co.in"],["city union|cub","cityunionbank.com"],["tmb|mercantile","tmb.in"],["kotak","kotak.com"],["union","unionbankofindia.co.in"],["baroda|bob","bankofbaroda.in"],["pnb|punjab","pnbindia.in"],["federal","federalbank.co.in"],["idfc","idfcfirstbank.com"],["indusind","indusind.com"],["yes bank","yesbank.in"],["south indian","southindianbank.com"],["post|ippb","ippbonline.com"],["gpay|google pay","pay.google.com"],["phonepe","phonepe.com"],["paytm","paytm.com"]];
+renderAccBadge=function(a,small=false){const b=a&&BANKS.find(x=>new RegExp("\\b("+x[0]+")\\b","i").test(a.name));return fav(b&&b[1],oldAcc(a,small))};
+
+/* One-time upgrade: add categories, re-tag old expenses by note (old value kept in oldCat) */
+let migrating=false;
+function migrate(){
+  if(migrating||!P||P.catv>=2||!got.main||!COLS.every(c=>got[c]))return;
+  migrating=true;
+  const up={"main/catv":2,"main/cats":[...new Set([...getCats(),...CATALOG.map(c=>c.cat)])]};
+  R.exp.forEach(x=>{const m=x.cat!==LOAN_CAT&&findItem(x.n);if(m&&m.cat!==x.cat){up["exp/"+x.id+"/oldCat"]=x.cat||"";up["exp/"+x.id+"/cat"]=m.cat}});
+  update(ref(rtdb,"fam"),up).then(()=>flash("✓ Categories update aachu")).catch(()=>{migrating=false});
+}
+
+/* Exports */
+const repRows=()=>byDate(getFilteredReportItems()).map(x=>({Date:x.d,Type:{exp:"Selavu",inc:"Varavu",sav:"Savings"}[x._c],Yaar:who(x.w),Category:x._cat,Account:accName(x.ac),Thogai:+x.amt||0,Note:x.n||""}));
+const totals=()=>["Varavu","Selavu","Savings"].map(t=>({Type:t,Total:repRows().filter(r=>r.Type===t).reduce((s,r)=>s+r.Thogai,0)}));
+async function toExcel(){try{const X=await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm"),wb=X.utils.book_new();X.utils.book_append_sheet(wb,X.utils.json_to_sheet(totals()),"Summary");X.utils.book_append_sheet(wb,X.utils.json_to_sheet(repRows()),"Entries");X.writeFile(wb,"KM-Report-"+today()+".xlsx")}catch(e){flash("Excel export aagala — internet check pannunga")}}
+function toPDF(){
+  $("#pr")?.remove();const d=document.createElement("div");d.id="pr";const rows=repRows();
+  d.innerHTML=`<h2>K ❤️ M Family Report</h2><p>${rf} to ${rt}</p><p>${totals().map(t=>t.Type+": <b>"+inr(t.Total)+"</b>").join(" &nbsp; ")}</p><table><tr>${["Date","Type","Yaar","Category","Account","Thogai","Note"].map(h=>"<th>"+h+"</th>").join("")}</tr>${rows.map(r=>"<tr>"+Object.values(r).map(v=>"<td>"+esc(v)+"</td>").join("")+"</tr>").join("")}</table>`;
+  document.body.appendChild(d);window.print();
+}
+const toWA=()=>window.open("https://wa.me/?text="+encodeURIComponent(`K ❤️ M Family (${rf} to ${rt})\n`+totals().map(t=>t.Type+": "+inr(t.Total)).join("\n")),"_blank");
+
+/* Motion + report trend */
+let lastBal=null;
+const baseRender=render;
+render=function(){
+  const draft=$("#aiinp")?.value;baseRender();if(locked||!S)return;
+  if(draft&&$("#aiinp"))$("#aiinp").value=draft;
+  const big=$(".lux-big");
+  if(big){const to=Math.round(income(mon)-sum(inM(S.exp,mon))-sum(inM(S.sav,mon)));
+    if(to!==lastBal&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const from=lastBal||0,t0=performance.now();const step=t=>{const p=Math.max(0,Math.min(1,(t-t0)/900));big.textContent=inr(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+    lastBal=to}
+  const ex=$("#rexp");
+  if(ex){
+    ex.closest(".card").insertAdjacentHTML("beforeend",`<div class="qa" style="margin:10px 0 0"><button id="xx">📗 Excel</button><button id="xp">📄 PDF</button><button id="xw">💬 WhatsApp</button></div>`);
+    $("#xx").onclick=toExcel;$("#xp").onclick=toPDF;$("#xw").onclick=toWA;
+    const ms=[];let m=today().slice(0,7);for(let i=0;i<6;i++){ms.unshift(m);m=prevMonthStr(m)}
+    const v=ms.map(k=>[k,income(k),sum(inM(S.exp,k))]),max=Math.max(1,...v.flatMap(x=>[x[1],x[2]]));
+    ex.closest(".card").insertAdjacentHTML("afterend",`<div class="card"><b>6 maasa trend</b> <span class="mute">🟢 Varavu 🟡 Selavu</span><div class="trend">${v.map(([k,i,e])=>`<div><p><i style="height:${i/max*100}%"></i><i style="height:${e/max*100}%"></i></p><small>${new Date(k+"-01T12:00").toLocaleDateString("en-IN",{month:"short"})}</small></div>`).join("")}</div></div>`);
+  }
+};
+addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;const r=document.createElement("span");r.className="ripple";r.style.left=e.clientX+"px";r.style.top=e.clientY+"px";document.body.appendChild(r);setTimeout(()=>r.remove(),500)});
 showPin();
 </script>
 </body>
