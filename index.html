@@ -17,10 +17,10 @@
   --emd:#0d8a5c;
   --gold:#e5c16c;
   --line:rgba(38,224,155,.18);
-  --line-strong:rgba(38,224,155,.35);
+  --line-strong:rgba(38,224,155,.38);
   --bad:#ff7b72;
   --heart:#ff4d6d;
-  --sh:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(167,243,208,.12);
+  --sh:0 10px 30px rgba(0,0,0,.52),inset 0 1px 0 rgba(167,243,208,.12);
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
@@ -30,47 +30,114 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{
   margin:0;
-  background:radial-gradient(circle at 50% -5%,#0f422e 0%,#061811 42%,#030b08 100%) fixed;
+  background:#030b08;
   color:var(--ink);
   font:400 14.5px/1.5 "Plus Jakarta Sans","Noto Sans Tamil",system-ui,sans-serif;
   -webkit-tap-highlight-color:transparent;
   overflow-x:hidden;
 }
+
+/* Ambient Floating Emerald & Gold Aurora Background */
+.bg-aurora{
+  position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden;
+  background:radial-gradient(circle at 50% -5%,#0f422e 0%,#061811 45%,#030b08 100%);
+}
+.bg-aurora::before,.bg-aurora::after{
+  content:"";position:absolute;border-radius:50%;filter:blur(70px);opacity:.38;
+  animation:auroraFloat 12s ease-in-out infinite alternate;
+}
+.bg-aurora::before{
+  width:280px;height:280px;top:-60px;right:-50px;
+  background:radial-gradient(circle,#26e09b,transparent 70%);
+}
+.bg-aurora::after{
+  width:260px;height:260px;bottom:8%;left:-70px;
+  background:radial-gradient(circle,#e5c16c,transparent 70%);
+  animation-delay:-6s;
+}
+@keyframes auroraFloat{
+  0%{transform:translate(0,0) scale(1)}
+  100%{transform:translate(-24px,32px) scale(1.16)}
+}
+
+/* Keyframe Animations */
+@keyframes cardIn{
+  from{opacity:0;transform:translateY(14px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes shimmerSweep{
+  0%{transform:translateX(-120%) skewX(-22deg)}
+  45%,100%{transform:translateX(260%) skewX(-22deg)}
+}
+@keyframes barSlide{
+  from{transform:scaleX(0)}
+  to{transform:scaleX(1)}
+}
+@keyframes ringDraw{
+  from{stroke-dashoffset:277}
+}
+@keyframes fabGlow{
+  0%,100%{box-shadow:0 6px 22px rgba(229,193,108,.38),0 0 0 0 rgba(229,193,108,.32)}
+  50%{box-shadow:0 8px 26px rgba(229,193,108,.55),0 0 0 9px rgba(229,193,108,0)}
+}
+@keyframes sparkPulse{
+  0%,100%{opacity:.75;filter:drop-shadow(0 0 2px rgba(38,224,155,.4))}
+  50%{opacity:1;filter:drop-shadow(0 0 7px rgba(38,224,155,.9))}
+}
+@keyframes dotPop{
+  0%{transform:scale(.5)}
+  70%{transform:scale(1.28)}
+  100%{transform:scale(1)}
+}
+@keyframes shakeX{
+  0%,100%{transform:translateX(0)}
+  20%,60%{transform:translateX(-8px)}
+  40%,80%{transform:translateX(8px)}
+}
+@keyframes bounceDot{
+  0%,80%,100%{transform:translateY(0);opacity:.4}
+  40%{transform:translateY(-5px);opacity:1}
+}
+@keyframes sheetUp{
+  from{transform:translateY(100%)}
+  to{transform:translateY(0)}
+}
+@keyframes beat{
+  0%,40%,100%{transform:scale(1)}
+  15%{transform:scale(1.35)}
+  28%{transform:scale(1.12)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+
 #app{max-width:480px;margin:0 auto;padding:14px 16px 96px}
 h2{font-size:15.5px;font-weight:700;margin:20px 0 10px;letter-spacing:-.2px;color:#d1fae5}
 h1{font-size:24px;margin:4px 0}
 .mute{color:var(--mute);font-size:12.5px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;animation:fadeDown .4s ease both}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}
 .brand{font-weight:800;font-size:21px;letter-spacing:-.5px;white-space:nowrap;display:flex;align-items:center;gap:4px}
-.brand b{color:var(--heart);font-weight:400;display:inline-block;animation:beat 2.2s infinite ease-in-out}
+.brand b{color:var(--heart);font-weight:400;display:inline-block;animation:beat 2.8s infinite}
 .brand small{color:var(--gold);font-weight:600;font-size:12.5px;margin-left:3px;letter-spacing:.3px}
-
-/* Animations */
-@keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.32)}28%{transform:scale(1)}42%{transform:scale(1.22)}}
-@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fadeDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
-@keyframes shimmer{0%{transform:translateX(-140%) rotate(22deg)}100%{transform:translateX(260%) rotate(22deg)}}
-@keyframes glowPulse{0%,100%{box-shadow:0 6px 22px rgba(229,193,108,.35)}50%{box-shadow:0 8px 30px rgba(38,224,155,.55)}}
-@keyframes sheetUp{from{transform:translateY(100%);opacity:.4}to{transform:translateY(0);opacity:1}}
-@keyframes dotBounce{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1.1);opacity:1}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
 .top-btns{display:flex;gap:5px;align-items:center}
 .top-btns button{
   padding:7px 10px;font-size:13px;border-radius:12px;
   background:rgba(14,40,30,.75);border:1px solid var(--line);color:var(--ink);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
-  transition:transform .15s ease,background .2s ease,border-color .2s ease;
+  transition:transform .15s cubic-bezier(.34,1.56,.64,1),border-color .15s ease;
 }
-.top-btns button:active{transform:scale(.92);border-color:var(--em)}
+.top-btns button:active{transform:scale(.92)}
+
 .mon{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 6px;font-weight:600;font-size:14px;color:#d1fae5}
 .mon button{
   width:32px;height:32px;padding:0;border-radius:50%;
   background:rgba(15,43,32,.8);color:var(--em);border:1px solid var(--line);
-  transition:transform .15s ease,background .2s ease;
+  transition:transform .15s cubic-bezier(.34,1.56,.64,1);
 }
 .mon button:active{transform:scale(.88)}
+
 .card{
   background:var(--card);
   border:1px solid var(--line);
@@ -79,25 +146,23 @@ h1{font-size:24px;margin:4px 0}
   margin-bottom:12px;
   box-shadow:var(--sh);
   backdrop-filter:blur(14px);
-  animation:fadeUp .42s cubic-bezier(.22,1,.36,1) both;
-  transition:transform .16s ease,border-color .2s ease;
+  animation:cardIn .34s cubic-bezier(.22,1,.36,1) both;
 }
-.card:nth-child(2){animation-delay:.04s}
-.card:nth-child(3){animation-delay:.08s}
-.card:nth-child(4){animation-delay:.12s}
-.card:nth-child(5){animation-delay:.16s}
-.card[data-edit]{cursor:pointer}
-.card[data-edit]:hover{border-color:var(--line-strong)}
-.card[data-edit]:active{transform:scale(.985);border-color:var(--em)}
+.card:nth-child(2){animation-delay:.03s}
+.card:nth-child(3){animation-delay:.06s}
+.card:nth-child(4){animation-delay:.09s}
+.card:nth-child(5){animation-delay:.12s}
+.card[data-edit]{cursor:pointer;transition:transform .15s cubic-bezier(.34,1.56,.64,1),border-color .15s ease}
+.card[data-edit]:active{transform:scale(.98);border-color:var(--line-strong)}
 
-/* Luxury Metallic Family Card */
+/* Luxury Metallic Family Card with Shimmer */
 .lux-card{
   position:relative;overflow:hidden;
   background:linear-gradient(135deg,#0c2e21 0%,#061a12 48%,#0e3827 100%);
   border:1px solid rgba(229,193,108,.38);
   border-radius:24px;padding:18px;margin:10px 0 14px;
-  box-shadow:0 14px 34px rgba(0,0,0,.65),inset 0 1px 0 rgba(229,193,108,.28);
-  animation:fadeUp .45s cubic-bezier(.22,1,.36,1) both;
+  box-shadow:0 14px 34px rgba(0,0,0,.65),inset 0 1px 0 rgba(229,193,108,.3);
+  animation:cardIn .38s cubic-bezier(.22,1,.36,1) both;
 }
 .lux-card::before{
   content:"";position:absolute;inset:-40% -20%;
@@ -106,17 +171,18 @@ h1{font-size:24px;margin:4px 0}
   pointer-events:none;
 }
 .lux-card::after{
-  content:"";position:absolute;top:-50%;left:0;width:45%;height:220%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent);
-  animation:shimmer 5.5s infinite ease-in-out;
+  content:"";position:absolute;top:0;left:0;width:45%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);
+  animation:shimmerSweep 6.5s ease-in-out infinite;
   pointer-events:none;
 }
 .lux-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
 .lux-logo{font-weight:800;letter-spacing:2px;font-size:12px;color:var(--gold);text-transform:uppercase}
-.lux-chip{width:34px;height:24px;border-radius:6px;background:linear-gradient(135deg,#f3d994,#b8892b);border:1px solid rgba(255,255,255,.3);position:relative;opacity:.92}
+.lux-chip{width:34px;height:24px;border-radius:6px;background:linear-gradient(135deg,#f3d994,#b8892b);border:1px solid rgba(255,255,255,.35);position:relative;opacity:.92}
 .lux-bal-lbl{font-size:12px;color:#9ed4be;margin-top:12px;display:flex;align-items:center;gap:6px;position:relative;z-index:1}
 .lux-big{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.15;color:#fff;margin-top:2px;position:relative;z-index:1}
 .lux-sub{font-size:12px;color:var(--em);font-weight:600;margin-top:4px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.lux-spark{animation:sparkPulse 3s ease-in-out infinite}
 .lux-stats{
   display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
   margin-top:14px;padding-top:12px;border-top:1px solid rgba(38,224,155,.18);
@@ -126,47 +192,48 @@ h1{font-size:24px;margin:4px 0}
 
 /* Daily Suggestion Card */
 .daily-ai{
-  background:linear-gradient(145deg,rgba(18,54,40,.9),rgba(9,28,20,.95));
+  background:linear-gradient(145deg,rgba(18,54,40,.92),rgba(9,28,20,.96));
   border:1px solid rgba(229,193,108,.4);
   border-radius:20px;padding:13px 15px;margin-bottom:13px;
   box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;
-  animation:fadeUp .5s cubic-bezier(.22,1,.36,1) both;
-  transition:transform .16s ease,border-color .2s ease;
+  animation:cardIn .42s cubic-bezier(.22,1,.36,1) both;
+  transition:transform .16s cubic-bezier(.34,1.56,.64,1),border-color .16s ease;
 }
-.daily-ai:active{transform:scale(.985);border-color:var(--gold)}
+.daily-ai:active{transform:scale(.98);border-color:var(--gold)}
 .daily-ai-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
 .daily-ai-tag{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.4px;text-transform:uppercase;display:flex;align-items:center;gap:5px}
 .daily-ai-txt{font-size:13px;color:#ecfdf5;line-height:1.45}
 
 /* Quick Actions (4 Glass Tiles) */
-.qa4{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px;animation:fadeUp .55s cubic-bezier(.22,1,.36,1) both}
+.qa4{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px;animation:cardIn .46s cubic-bezier(.22,1,.36,1) both}
 .qa4 button{
   background:var(--card);border:1px solid var(--line);border-radius:20px;
   padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:7px;
   color:var(--ink);font-size:12px;font-weight:600;box-shadow:var(--sh);
-  transition:transform .16s ease,border-color .2s ease;
+  transition:transform .16s cubic-bezier(.34,1.56,.64,1),border-color .16s ease;
 }
-.qa4 button:active{transform:scale(.93);border-color:var(--em)}
+.qa4 button:active{transform:scale(.92);border-color:var(--em)}
 .qa4 button .qico{
   width:38px;height:38px;border-radius:50%;
   background:rgba(38,224,155,.12);border:1px solid rgba(38,224,155,.28);
   display:flex;align-items:center;justify-content:center;color:var(--em);
-  transition:transform .2s ease,background .2s ease;
 }
-.qa4 button:hover .qico{transform:translateY(-2px);background:rgba(38,224,155,.22)}
 .qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:11px}
 .qa button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:10px 4px;font-size:13px;box-shadow:var(--sh)}
 
 .bar{height:7px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;margin:7px 0 4px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--emd),var(--em));border-radius:8px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.bar i{
+  display:block;height:100%;background:linear-gradient(90deg,var(--emd),var(--em));border-radius:8px;
+  transform-origin:left;animation:barSlide .55s cubic-bezier(.22,1,.36,1) both;
+}
 .bar.g i{background:linear-gradient(90deg,#b8892b,var(--gold))}
 
 button{
   font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 16px;
   background:linear-gradient(135deg,var(--em),#14b87a);color:#031a11;font-weight:700;
-  transition:transform .14s ease,filter .18s ease;
+  transition:transform .14s cubic-bezier(.34,1.56,.64,1),opacity .14s ease;
 }
-button:active{transform:scale(.96)}
+button:active{transform:scale(.95)}
 button.ghost{background:rgba(15,43,32,.6);color:var(--em);border:1px solid var(--line);font-weight:600}
 button.sm{padding:6px 11px;font-size:12px;border-radius:10px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -174,16 +241,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 input,select{
   width:100%;font:inherit;padding:11px 12px;border-radius:14px;
   border:1px solid var(--line);background:rgba(4,15,11,.85);color:var(--ink);margin:4px 0 11px;
-  transition:border-color .2s ease,box-shadow .2s ease;
+  transition:border-color .18s ease,box-shadow .18s ease;
 }
 input:focus,select:focus{border-color:var(--em);box-shadow:0 0 0 3px rgba(38,224,155,.14)}
 label{font-size:12px;color:var(--mute);display:block;font-weight:500}
 
-/* Left-Side Collapsible Dock */
+/* Left-Side Collapsible Dock (Swipe-to-Reveal + Auto-Hide) */
 .nav-bg{
-  position:fixed;inset:0;background:rgba(0,0,0,.48);
+  position:fixed;inset:0;background:rgba(0,0,0,.5);
   z-index:14;backdrop-filter:blur(2px);
-  opacity:0;pointer-events:none;transition:opacity .22s ease;
+  opacity:0;pointer-events:none;transition:opacity .24s ease;
 }
 .nav-bg.open{opacity:1;pointer-events:auto}
 
@@ -191,14 +258,14 @@ label{font-size:12px;color:var(--mute);display:block;font-weight:500}
   position:fixed;
   left:max(10px,calc(50% - 232px));
   bottom:calc(18px + env(safe-area-inset-bottom,0px));
-  width:168px;
-  background:rgba(7,24,18,.95);
+  width:172px;
+  background:rgba(7,24,18,.96);
   border:1px solid var(--line-strong);
   border-radius:24px;
   padding:8px;
   z-index:15;
   backdrop-filter:blur(20px);
-  box-shadow:0 16px 40px rgba(0,0,0,.78),inset 0 1px 0 rgba(167,243,208,.16);
+  box-shadow:0 16px 40px rgba(0,0,0,.78),inset 0 1px 0 rgba(167,243,208,.18);
   display:flex;flex-direction:column;gap:4px;
   transform:translateX(-125%);
   transition:transform .28s cubic-bezier(.22,1,.36,1);
@@ -217,19 +284,20 @@ label{font-size:12px;color:var(--mute);display:block;font-weight:500}
   width:100%;background:transparent;color:var(--ink);
   border-radius:14px;padding:8px 10px;font-size:13px;font-weight:600;
   display:flex;align-items:center;gap:10px;text-align:left;
-  transition:background .18s ease,transform .14s ease;
 }
-.left-dock button.ditem:active{transform:scale(.95)}
 .left-dock button.ditem span.nico{
   width:28px;height:28px;border-radius:10px;
   background:rgba(255,255,255,.05);
   display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1);
 }
 .left-dock button.ditem.on{
   background:linear-gradient(135deg,rgba(38,224,155,.22),rgba(13,138,92,.28));
   color:var(--em);border:1px solid rgba(38,224,155,.35);
 }
-.left-dock button.ditem.on span.nico{background:var(--em);color:#031a11}
+.left-dock button.ditem.on span.nico{
+  background:var(--em);color:#031a11;transform:scale(1.06);
+}
 
 .edge-handle{
   position:fixed;
@@ -253,7 +321,8 @@ label{font-size:12px;color:var(--mute);display:block;font-weight:500}
   position:fixed;right:max(16px,calc(50% - 224px));bottom:calc(22px + env(safe-area-inset-bottom,0px));
   width:54px;height:54px;border-radius:50%;font-size:28px;padding:0;
   background:linear-gradient(135deg,var(--gold),#c49433);color:#061a12;
-  animation:glowPulse 3s infinite ease-in-out;z-index:10;font-weight:800;
+  z-index:10;font-weight:800;
+  animation:fabGlow 3.2s infinite;
 }
 
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 12px}
@@ -261,8 +330,9 @@ label{font-size:12px;color:var(--mute);display:block;font-weight:500}
   padding:7px 12px;border-radius:20px;border:1px solid var(--line);
   background:rgba(10,28,21,.75);color:var(--ink);font-size:12.5px;font-weight:500;
   display:inline-flex;align-items:center;gap:6px;
-  transition:all .16s ease;
+  transition:transform .14s cubic-bezier(.34,1.56,.64,1),background .15s ease;
 }
+.chip:active{transform:scale(.93)}
 .chip.on{background:linear-gradient(135deg,var(--em),#14b87a);color:#031a11;border-color:var(--em);font-weight:700}
 
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;z-index:20;backdrop-filter:blur(4px)}
@@ -272,8 +342,9 @@ label{font-size:12px;color:var(--mute);display:block;font-weight:500}
   width:100%;max-width:480px;border-radius:28px 28px 0 0;
   padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto;
   box-shadow:0 -10px 40px rgba(0,0,0,.7);
-  animation:sheetUp .28s cubic-bezier(.22,1,.36,1) both;
+  animation:sheetUp .26s cubic-bezier(.22,1,.36,1) both;
 }
+.tip{border-left:3px solid var(--gold);padding-left:12px}
 .neg{color:var(--bad)}.pos{color:var(--em)}.savc{color:var(--gold)}.amt{font-weight:700;white-space:nowrap}
 .pill{font-size:11px;color:var(--em);background:rgba(38,224,155,.14);border:1px solid rgba(38,224,155,.25);border-radius:10px;padding:2px 8px;font-weight:600}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.three b{display:block;font-size:15px;color:#fff}
@@ -286,7 +357,10 @@ label{font-size:12px;color:var(--mute);display:block;font-weight:500}
   display:flex;flex-direction:column;gap:10px;
   max-height:380px;overflow-y:auto;padding:4px 2px 8px;margin-bottom:10px;
 }
-.msg{max-width:88%;padding:11px 14px;border-radius:18px;font-size:13.5px;line-height:1.48;animation:fadeUp .25s ease both}
+.msg{
+  max-width:90%;padding:11px 14px;border-radius:18px;font-size:13.5px;line-height:1.5;
+  animation:cardIn .26s cubic-bezier(.22,1,.36,1) both;
+}
 .msg.ai{
   align-self:flex-start;
   background:rgba(15,43,32,.9);border:1px solid var(--line);color:#ecfdf5;
@@ -297,10 +371,14 @@ label{font-size:12px;color:var(--mute);display:block;font-weight:500}
   background:linear-gradient(135deg,var(--em),#14b87a);color:#031a11;font-weight:600;
   border-bottom-right-radius:5px;
 }
-.typing-dots{display:inline-flex;gap:5px;align-items:center;padding:4px 2px}
-.typing-dots i{width:7px;height:7px;border-radius:50%;background:var(--em);display:inline-block;animation:dotBounce 1.2s infinite ease-in-out}
-.typing-dots i:nth-child(2){animation-delay:.18s}
-.typing-dots i:nth-child(3){animation-delay:.36s}
+.typing-dots{display:inline-flex;gap:4px;align-items:center;padding:3px 2px}
+.typing-dots span{
+  width:7px;height:7px;border-radius:50%;background:var(--em);display:inline-block;
+  animation:bounceDot 1.2s infinite ease-in-out;
+}
+.typing-dots span:nth-child(2){animation-delay:.18s}
+.typing-dots span:nth-child(3){animation-delay:.36s}
+
 .chat-bar{display:flex;gap:8px;align-items:center}
 .chat-bar input{margin:0;flex:1;padding:11px 13px;border-radius:16px}
 .chat-bar button{padding:11px 15px;border-radius:16px;white-space:nowrap}
@@ -332,9 +410,9 @@ label{font-size:12px;color:var(--mute);display:block;font-weight:500}
 }
 .ldd-panel{
   margin-top:6px;border-radius:16px;border:1px solid var(--line-strong);
-  background:#071b13;padding:10px;max-height:300px;overflow-y:auto;
+  background:#071b13;padding:10px;max-height:280px;overflow-y:auto;
   box-shadow:0 12px 30px rgba(0,0,0,.7);
-  animation:fadeUp .2s ease both;
+  animation:cardIn .2s ease both;
 }
 .ldd-search{margin:0 0 8px;padding:9px 11px;font-size:13px;border-radius:11px}
 .ldd-grp{font-size:11px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin:8px 4px 5px}
@@ -348,6 +426,7 @@ label{font-size:12px;color:var(--mute);display:block;font-weight:500}
 /* Donut Analytics Card */
 .donut-grid{display:flex;align-items:center;gap:14px;margin-top:8px}
 .donut-box{position:relative;width:118px;height:118px;min-width:118px}
+.donut-seg{animation:ringDraw .75s cubic-bezier(.22,1,.36,1) both}
 .donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
 .donut-center b{font-size:15px;color:#fff}
 .donut-center span{font-size:10.5px;color:var(--mute)}
@@ -361,17 +440,26 @@ label{font-size:12px;color:var(--mute);display:block;font-weight:500}
 .sym-btn{background:rgba(15,43,32,.8);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:16px}
 .cat-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(15,43,32,.8);border:1px solid var(--line);border-radius:16px;padding:5px 10px;font-size:12.5px}
 .cat-tag b{color:var(--bad);cursor:pointer;padding:0 2px}
-#toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:14px;background:var(--em);color:#031a11;font-weight:700;z-index:30;font-size:13px;animation:fadeDown .22s ease both}
-.pin-box{max-width:320px;margin:48px auto;text-align:center;animation:fadeUp .4s ease both}
+#toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:14px;background:var(--em);color:#031a11;font-weight:700;z-index:30;font-size:13px;animation:cardIn .2s ease both}
+
+/* PIN Screen */
+.pin-box{max-width:320px;margin:48px auto;text-align:center;animation:cardIn .35s ease both}
 .pin-dots{display:flex;justify-content:center;gap:14px;margin:22px 0}
-.pin-dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--em);display:inline-block;transition:all .15s ease}
-.pin-dots span.on{background:var(--em);box-shadow:0 0 12px var(--em);transform:scale(1.15)}
+.pin-dots.shake{animation:shakeX .36s ease}
+.pin-dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--em);display:inline-block;transition:background .15s ease}
+.pin-dots span.on{background:var(--em);box-shadow:0 0 12px var(--em);animation:dotPop .22s cubic-bezier(.34,1.56,.64,1)}
 .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-.pin-pad button{background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:22px;padding:16px 0;border-radius:16px;box-shadow:var(--sh)}
+.pin-pad button{
+  background:var(--card);color:var(--ink);border:1px solid var(--line);
+  font-size:22px;padding:16px 0;border-radius:16px;box-shadow:var(--sh);
+  transition:transform .12s cubic-bezier(.34,1.56,.64,1),background .12s ease;
+}
+.pin-pad button:active{transform:scale(.9);background:rgba(38,224,155,.18)}
 .pin-err{color:var(--bad);font-size:13px;min-height:20px;margin-top:8px}
 </style>
 </head>
 <body>
+<div class="bg-aurora"></div>
 <div id="app"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -379,7 +467,7 @@ import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/
 
 const APP_PIN = "7956";
 const IDLE_MS = 60000;
-const GEMINI_KEY = "AQ.Ab8RN6Jwbf-lSUZixh8PBQ8EMNGFBwTQoydoVZWof0XCURkdtA";
+const DEFAULT_GEMINI_KEY = "AQ.Ab8RN6Jwbf-lSUZixh8PBQ8EMNGFBwTQoydoVZWof0XCURkdtA";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD1DJ75DCMyG5tSh6Y16Jp4Y4NpgXVxLlM",
@@ -402,36 +490,35 @@ const DEFAULT_CATS=[
   "🐟 Fish & Seafood",
   "🍎 Fruits",
   "🥦 Vegetables",
-  "🥛 Milk & Dairy",
   "🍽️ Food & Dining",
   "☕ Tea & Snacks",
-  "📡 DTH & Cable TV",
-  "🎬 OTT & Entertainment",
-  "⛽ Petrol & Travel",
-  "🛣️ Toll & FASTag",
-  "⚡ EB & Gas Bills",
+  "🎬 Entertainment",
+  "⛽ Travel & Fuel",
+  "🛣️ FASTag & Toll",
+  "⚡ Bills & EB",
+  "📺 DTH & Cable",
   "📱 Mobile & Broadband",
-  "🛍️ Shopping & Dress",
+  "💧 Water & Gas",
+  "🛍️ Shopping",
   "🏠 Veetu / Rent",
-  "🧹 Maid & Home Help",
-  "💊 Medical & Pharmacy",
-  "📚 Education & Fees",
-  "👶 Kids & Baby Care",
-  "🔧 Service & Maintenance",
+  "💊 Medical",
+  "📚 Education",
+  "👶 Kids",
+  "🔧 Maintenance",
+  "🧹 Maid & Laundry",
   "🛡️ Insurance",
   LOAN_CAT,
-  "💇 Salon & Parlour",
-  "🛕 Temple & Pooja",
-  "🎁 Gift / Function / Moi",
-  "🐾 Pet Care",
+  "💇 Salon & Care",
+  "🛕 Temple & Donation",
+  "🎁 Gift / Function",
   "🧾 Matravai"
 ];
-const SYMBOLS=["🛒","🍗","🐟","🍎","🥦","🥛","🍽️","☕","📡","🎬","⛽","🛣️","⚡","📱","🛍️","🏠","🧹","💊","📚","👶","🔧","🛡️","🏦","💇","🛕","🎁","🐾","🧾","✈️","🎂"];
-const SAVT=["🛡️ Emergency fund","🪙 Gold / Gold Chit","🐖 Chit Fund (Seettu)","📈 Mutual fund / SIP","📊 Stocks","🏦 FD / RD","🧓 PPF / NPS","📮 Post Office / SGB","💵 Cash Reserve","🧾 Matravai"];
-const INCS=["💼 Salary","🎁 Bonus","💵 Extra income","🏘️ Rent / Side","📈 Dividend / Interest","🧾 Matravai"];
+const SYMBOLS=["🛒","🍗","🐟","🍎","🥦","🍽️","☕","🎬","⛽","🛣️","⚡","📺","📱","💧","🛍️","🏠","💊","📚","👶","🔧","🧹","🛡️","🏦","💇","🛕","🎁","🧾"];
+const SAVT=["🛡️ Emergency fund","📈 Mutual fund / SIP","📊 Stocks","🪙 Gold","🏦 FD / RD","🧓 PPF / NPS","🐖 Cash / Chit","🧾 Matravai"];
+const INCS=["💼 Salary","🎁 Bonus","💵 Extra income","🏘️ Rent / Side","🧾 Matravai"];
 const COLS=["exp","loans","sav","inc","calc","acc"],KEY="kudumbam.v1";
 
-/* ---------- Real Bank & Wallet Logos ---------- */
+/* ---------- Real Bank & Cash Logos ---------- */
 const BANK_LOGOS=[
   {keys:["sbi","state bank"],bg:"#1b4ea3",fg:"#38bdf8",svg:`<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#00b5ef"/><circle cx="12" cy="10.2" r="2.2" fill="#1b4ea3"/><rect x="10.9" y="11.5" width="2.2" height="9.2" fill="#1b4ea3"/></svg>`},
   {keys:["hdfc"],bg:"#004c8f",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" fill="#ed232a"/><rect x="7.5" y="7.5" width="9" height="9" fill="#fff"/><rect x="10.2" y="10.2" width="3.6" height="3.6" fill="#004c8f"/><path d="M12 3v4.5M12 16.5V21M3 12h4.5M16.5 12H21" stroke="#fff" stroke-width="1.6"/></svg>`},
@@ -442,20 +529,20 @@ const BANK_LOGOS=[
   {keys:["canara"],bg:"#0284c7",fg:"#fde047",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L4 19h16L12 3zm0 5.5l4.2 8H7.8l4.2-8z"/></svg>`},
   {keys:["kvb","karur"],bg:"#15803d",fg:"#fde047",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M6 5v14M6 12l7-7M6 12l7 7M15 7l3 10 3-10"/></svg>`},
   {keys:["cub","city union"],bg:"#b91c1c",fg:"#fef08a",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h6v6H9z"/></svg>`},
-  {keys:["tmb","tamilnad"],bg:"#7e22ce",fg:"#fde047",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 7h14M12 7v11"/><circle cx="12" cy="12" r="8"/></svg>`},
+  {keys:["tmb","tamilnad mercantile"],bg:"#6d28d9",fg:"#fde047",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 7h14M12 7v11M8 18h8"/></svg>`},
   {keys:["kotak"],bg:"#ed1c24",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12c2-4 5-4 6 0s4 4 6 0"/><path d="M6 15.5c2-4 5-4 6 0s4 4 6 0" stroke="#38bdf8"/></svg>`},
   {keys:["union"],bg:"#b91c1c",fg:"#38bdf8",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 5v8a5 5 0 0010 0V5"/></svg>`},
   {keys:["bob","baroda"],bg:"#ea580c",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M6 6h7a3 3 0 010 6H6V6zm0 6h8a3 3 0 010 6H6v-6z"/></svg>`},
   {keys:["pnb","punjab"],bg:"#7f1d1d",fg:"#facc15",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M9 16V8h4a2.5 2.5 0 010 5H9"/></svg>`},
   {keys:["federal"],bg:"#1e40af",fg:"#facc15",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 18V6h10M7 12h7"/></svg>`},
   {keys:["idfc"],bg:"#9f1239",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>`},
-  {keys:["yes bank","yes"],bg:"#1d4ed8",fg:"#ef4444",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l6 7 6-7M12 13v6"/></svg>`},
-  {keys:["indusind"],bg:"#7f1d1d",fg:"#fde047",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14"/></svg>`},
-  {keys:["rbl"],bg:"#1e3a8a",fg:"#ef4444",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M7 18V6h5a3 3 0 010 6H7m5 0l4 6"/></svg>`},
-  {keys:["south indian","sib"],bg:"#b91c1c",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 8a4 4 0 00-6 1c-1 2 6 3 5 6a4 4 0 01-6 1"/></svg>`},
-  {keys:["equitas","ujjivan"],bg:"#0369a1",fg:"#facc15",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9h12M6 15h12"/></svg>`},
-  {keys:["post","ippb"],bg:"#dc2626",fg:"#facc15",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 7l9 6 9-6"/></svg>`},
-  {keys:["gpay","google pay","phonepe","paytm","upi","cred"],bg:"#1e293b",fg:"#38bdf8",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 7l5 5-5 5M13 7l5 5-5 5"/></svg>`}
+  {keys:["indusind"],bg:"#7c2d12",fg:"#fde047",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 6v12M8 9h8M8 15h8"/></svg>`},
+  {keys:["yes bank","yes"],bg:"#1d4ed8",fg:"#ef4444",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l6 7 6-7M12 13v6"/></svg>`},
+  {keys:["south indian","sib"],bg:"#991b1b",fg:"#fef08a",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 8c0-2-2-3-4-3s-4 1-4 3c0 4 8 3 8 8 0 2-2 3-4 3s-4-1-4-3"/></svg>`},
+  {keys:["post","ippb","india post"],bg:"#dc2626",fg:"#facc15",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 7l9 6 9-6"/></svg>`},
+  {keys:["gpay","google pay"],bg:"#1e293b",fg:"#38bdf8",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M17 12H12v3h3.2c-.5 1.8-2 3-4.2 3a5 5 0 110-10c1.4 0 2.6.5 3.5 1.4l2.2-2.2A8 8 0 1012 20c4.4 0 7.5-3.1 7.5-7.5 0-.5-.1-1-.2-1.5H17z"/></svg>`},
+  {keys:["phonepe"],bg:"#5f259f",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zm2 10.5h-2.5V17H9.5V7h4.5a3.2 3.2 0 010 6.5z"/></svg>`},
+  {keys:["paytm","upi","cred","amazon pay"],bg:"#00baf2",fg:"#042f49",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M7 7l5 5-5 5M13 7l5 5-5 5"/></svg>`}
 ];
 
 function getAccLogoInfo(acc){
@@ -478,69 +565,54 @@ function renderAccBadge(acc,small=false){
   return `<div class="logo-badge ${small?"sm":""}" style="background:${info.bg};color:${info.fg}">${info.svg}</div>`;
 }
 
-/* ---------- Comprehensive Brand & Category Logo Catalog ---------- */
+/* ---------- Brand & Category Logo Catalog ---------- */
 const BRAND_PRESETS=[
-  // DTH & Cable TV
-  {brand:"Sun Direct DTH",cat:"📡 DTH & Cable TV",keys:["sun direct","sundirect"],bg:"#ea580c",fg:"#fef08a",svg:`<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#facc15"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/></svg>`},
-  {brand:"Tata Play DTH",cat:"📡 DTH & Cable TV",keys:["tata play","tataplay","tata sky"],bg:"#be185d",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 15a8 8 0 0112-9"/><path d="M8 17a5 5 0 017.5-5.5"/><circle cx="10" cy="18" r="2" fill="#facc15" stroke="none"/></svg>`},
-  {brand:"Airtel Digital TV",cat:"📡 DTH & Cable TV",keys:["airtel dth","airtel tv","digital tv"],bg:"#dc2626",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 10a11 11 0 0116 0"/><path d="M7.5 13.5a6.5 6.5 0 019 0"/><circle cx="12" cy="17.5" r="1.6" fill="#fff"/></svg>`},
-  {brand:"Dish TV / d2h",cat:"📡 DTH & Cable TV",keys:["dish tv","dishtv","d2h","cable","set top"],bg:"#0284c7",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 13c0-5 4-9 9-9"/><path d="M8 13c0-2.8 2.2-5 5-5"/><path d="M5 17l5-4 4 4H5z" fill="#38bdf8" stroke="none"/></svg>`},
-
-  // Foods & Groceries
-  {brand:"Chicken / Mutton / Egg",cat:"🍗 Chicken & Meat",keys:["chicken","mutton","meat","broiler","koli","egg","eggs"],bg:"#9a3412",fg:"#fed7aa",svg:`<svg viewBox="0 0 24 24" fill="none"><path d="M14.5 4.5c2.8 0 5 2.2 5 5 0 2.1-1.3 4-3.2 4.7l-3.8 1.4-2.6-2.6 1.4-3.8c.7-1.9 2.6-3.2 4.7-3.2z" fill="#fb923c"/><path d="M9.9 13L5.6 17.3a1.6 1.6 0 11-2.2-2.2 1.6 1.6 0 112.2 2.2L9.9 13" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round"/></svg>`},
-  {brand:"Fish / Prawn / Seafood",cat:"🐟 Fish & Seafood",keys:["fish","meen","prawn","crab","seafood","vanjaram","nethili"],bg:"#0369a1",fg:"#bae6fd",svg:`<svg viewBox="0 0 24 24" fill="none"><path d="M3 12c3.5-4.5 9.5-5.5 14-2l4-3v10l-4-3c-4.5 3.5-10.5 2.5-14-2z" fill="#38bdf8"/><circle cx="7.5" cy="11.2" r="1.2" fill="#082f49"/><path d="M11 8.5c1 2 1 5 0 7" stroke="#082f49" stroke-width="1.6" stroke-linecap="round"/></svg>`},
+  {brand:"Tata Play DTH",cat:"📺 DTH & Cable",keys:["tata play","tatasky","tata sky"],bg:"#be185d",fg:"#fbcfe8",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14a8 8 0 0111.3-7.3"/><path d="M4 14l9-9"/><path d="M12 14v6M8 20h8"/><circle cx="15.5" cy="6.5" r="1.5" fill="currentColor"/></svg>`},
+  {brand:"Sun Direct DTH",cat:"📺 DTH & Cable",keys:["sun direct","sundirect","cable tv"],bg:"#ea580c",fg:"#fef08a",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="11" r="4" fill="#fde047" stroke="none"/><path d="M12 3v2M12 17v2M4 11h2M18 11h2M6.3 5.3l1.4 1.4M16.3 15.3l1.4 1.4M17.7 5.3l-1.4 1.4M7.7 15.3l-1.4 1.4"/><path d="M7 20h10"/></svg>`},
+  {brand:"Airtel DTH / Dish TV",cat:"📺 DTH & Cable",keys:["airtel dth","dish tv","d2h","dth"],bg:"#dc2626",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M8 21h8M12 18v3"/><path d="M9.5 10l5 2.5-5 2.5v-5z" fill="currentColor"/></svg>`},
+  {brand:"Chicken / Mutton",cat:"🍗 Chicken & Meat",keys:["chicken","mutton","meat","broiler","koli","egg","eggs"],bg:"#9a3412",fg:"#fed7aa",svg:`<svg viewBox="0 0 24 24" fill="none"><path d="M14.5 4.5c2.8 0 5 2.2 5 5 0 2.1-1.3 4-3.2 4.7l-3.8 1.4-2.6-2.6 1.4-3.8c.7-1.9 2.6-3.2 4.7-3.2z" fill="#fb923c"/><path d="M9.9 13L5.6 17.3a1.6 1.6 0 11-2.2-2.2 1.6 1.6 0 112.2 2.2L9.9 13" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round"/></svg>`},
+  {brand:"Fish / Seafood",cat:"🐟 Fish & Seafood",keys:["fish","meen","prawn","crab","seafood","vanjaram","nethili"],bg:"#0369a1",fg:"#bae6fd",svg:`<svg viewBox="0 0 24 24" fill="none"><path d="M3 12c3.5-4.5 9.5-5.5 14-2l4-3v10l-4-3c-4.5 3.5-10.5 2.5-14-2z" fill="#38bdf8"/><circle cx="7.5" cy="11.2" r="1.2" fill="#082f49"/><path d="M11 8.5c1 2 1 5 0 7" stroke="#082f49" stroke-width="1.6" stroke-linecap="round"/></svg>`},
   {brand:"Fruits",cat:"🍎 Fruits",keys:["fruit","fruits","apple","banana","orange","mango","pomegranate","grapes"],bg:"#be123c",fg:"#fecdd3",svg:`<svg viewBox="0 0 24 24" fill="none"><path d="M12 7c-3.5-1-6.5 1.5-6.5 5.5 0 4.2 3 7.5 6.5 7.5s6.5-3.3 6.5-7.5C18.5 8.5 15.5 6 12 7z" fill="#fb7185"/><path d="M12 7c0-2.5 1.5-4 3.5-4" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="14.2" cy="4.8" rx="2.2" ry="1.1" fill="#4ade80"/></svg>`},
   {brand:"Vegetables / Keerai",cat:"🥦 Vegetables",keys:["veg","vegetable","vegetables","kaikari","keerai","tomato","onion","carrot"],bg:"#15803d",fg:"#bbf7d0",svg:`<svg viewBox="0 0 24 24" fill="none"><path d="M15 5l4 4-9.5 11.5c-.8.9-2.2.9-3 0l-1-1c-.9-.8-.9-2.2 0-3L15 5z" fill="#fb923c"/><path d="M15 5c0-2 1.5-3 3-3M17 7c2 0 3-1.5 3-3" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round"/></svg>`},
-  {brand:"Aavin / Milk / Curd",cat:"🥛 Milk & Dairy",keys:["milk","aavin","curd","paal","dairy","paneer","butter"],bg:"#1d4ed8",fg:"#dbeafe",svg:`<svg viewBox="0 0 24 24" fill="none"><path d="M9 3h6v3l2 3v11a1 1 0 01-1 1H8a1 1 0 01-1-1V9l2-3V3z" fill="#fff"/><path d="M7 13h10v7H7v-7z" fill="#60a5fa"/></svg>`},
-  {brand:"DMart / Supermarket",cat:"🛒 Groceries",keys:["dmart","reliance","supermarket","grocery","groceries","malligai"],bg:"#15803d",fg:"#fde047",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14l-1.2 9H6.2L5 9z"/><path d="M9 9V6a3 3 0 016 0v3"/></svg>`},
-  {brand:"Blinkit / Zepto / BB",cat:"🛒 Groceries",keys:["blinkit","zepto","bigbasket","instamart"],bg:"#eab308",fg:"#111",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>`},
-
-  // Dining & Snacks
+  {brand:"Milk / Aavin",cat:"🛒 Groceries",keys:["milk","aavin","curd","paal","dairy"],bg:"#1d4ed8",fg:"#dbeafe",svg:`<svg viewBox="0 0 24 24" fill="none"><path d="M9 3h6v3l2 3v11a1 1 0 01-1 1H8a1 1 0 01-1-1V9l2-3V3z" fill="#fff"/><path d="M7 13h10v7H7v-7z" fill="#60a5fa"/></svg>`},
+  {brand:"Tea / Coffee / Bakery",cat:"☕ Tea & Snacks",keys:["tea","coffee","bakery","snacks","puffs","cake","sweets"],bg:"#78350f",fg:"#fde68a",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h12v6a5 5 0 01-5 5H9a5 5 0 01-5-5V9z"/><path d="M16 11h2a2 2 0 010 4h-2"/><path d="M7 4v2M11 4v2"/></svg>`},
+  {brand:"Netflix",cat:"🎬 Entertainment",keys:["netflix"],bg:"#141414",fg:"#E50914",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h3.5l7 11.2V3H19v18h-3.5L8.5 9.8V21H5V3z"/></svg>`},
+  {brand:"Amazon Prime",cat:"🎬 Entertainment",keys:["prime","amazon prime"],bg:"#00A8E1",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 15c4.5 3.5 11.5 3.5 16 0"/><path d="M17 14l3 1-1 3"/><path d="M7 10V6h3a2 2 0 010 4H7"/></svg>`},
+  {brand:"JioHotstar / Zee5",cat:"🎬 Entertainment",keys:["hotstar","jiohotstar","jiocinema","disney","zee5","sonyliv"],bg:"#0c1a3a",fg:"#38bdf8",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.8L22 9.3l-5.5 4.6 1.8 7.1L12 17.2 5.7 21l1.8-7.1L2 9.3l7.4-.5L12 2z"/></svg>`},
+  {brand:"Spotify",cat:"🎬 Entertainment",keys:["spotify","music"],bg:"#1DB954",fg:"#081c0f",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 9c4.5-1.4 9.8-1.1 14 1"/><path d="M6.5 13c3.6-1 7.8-.8 11 .8"/><path d="M8 16.8c2.7-.7 5.8-.5 8.2.7"/></svg>`},
+  {brand:"YouTube",cat:"🎬 Entertainment",keys:["youtube"],bg:"#FF0000",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 7.2a2.7 2.7 0 00-1.9-1.9C17.9 4.8 12 4.8 12 4.8s-5.9 0-7.6.5a2.7 2.7 0 00-1.9 1.9C2 8.9 2 12 2 12s0 3.1.5 4.8a2.7 2.7 0 001.9 1.9c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.7 2.7 0 001.9-1.9c.5-1.7.5-4.8.5-4.8s0-3.1-.5-4.8zM10 15V9l5.2 3-5.2 3z"/></svg>`},
+  {brand:"BookMyShow / Movie",cat:"🎬 Entertainment",keys:["bookmyshow","movie","cinema","imax"],bg:"#C4242B",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 10h5M16 10h5M3 14h5M16 14h5"/></svg>`},
   {brand:"Swiggy",cat:"🍽️ Food & Dining",keys:["swiggy"],bg:"#FC8019",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a6.5 6.5 0 00-6.5 6.5c0 4.8 6.5 13.5 6.5 13.5s6.5-8.7 6.5-13.5A6.5 6.5 0 0012 2zm0 9a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg>`},
   {brand:"Zomato",cat:"🍽️ Food & Dining",keys:["zomato"],bg:"#E23744",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 6h14v2.6L9.2 16H19v2.5H5v-2.6L14.8 8.5H5V6z"/></svg>`},
-  {brand:"KFC / Domino's / Pizza",cat:"🍽️ Food & Dining",keys:["kfc","domino","pizza","burger","mcdonald","biryani","hotel"],bg:"#b91c1c",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3L4 19h16L12 3z"/><circle cx="11" cy="13" r="1.2" fill="currentColor"/><circle cx="14" cy="15" r="1.2" fill="currentColor"/></svg>`},
-  {brand:"Tea / Coffee / Bakery",cat:"☕ Tea & Snacks",keys:["starbucks","coffee","cafe","tea","bakery","sweets","snacks","cake"],bg:"#00704A",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h11v7a5 5 0 01-5 5h-1a5 5 0 01-5-5V8z"/><path d="M16 10h2a2 2 0 010 4h-2"/><path d="M8 4v2M12 4v2"/></svg>`},
-
-  // OTT & Entertainment
-  {brand:"Netflix",cat:"🎬 OTT & Entertainment",keys:["netflix"],bg:"#141414",fg:"#E50914",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h3.5l7 11.2V3H19v18h-3.5L8.5 9.8V21H5V3z"/></svg>`},
-  {brand:"Amazon Prime",cat:"🎬 OTT & Entertainment",keys:["prime","amazon prime"],bg:"#00A8E1",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 15c4.5 3.5 11.5 3.5 16 0"/><path d="M17 14l3 1-1 3"/><path d="M7 10V6h3a2 2 0 010 4H7"/></svg>`},
-  {brand:"JioHotstar / SonyLIV",cat:"🎬 OTT & Entertainment",keys:["hotstar","jiohotstar","jiocinema","sonyliv","zee5","sun nxt"],bg:"#0c1a3a",fg:"#38bdf8",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.8L22 9.3l-5.5 4.6 1.8 7.1L12 17.2 5.7 21l1.8-7.1L2 9.3l7.4-.5L12 2z"/></svg>`},
-  {brand:"Spotify / YouTube",cat:"🎬 OTT & Entertainment",keys:["spotify","youtube","music"],bg:"#1DB954",fg:"#081c0f",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 9c4.5-1.4 9.8-1.1 14 1"/><path d="M6.5 13c3.6-1 7.8-.8 11 .8"/><path d="M8 16.8c2.7-.7 5.8-.5 8.2.7"/></svg>`},
-  {brand:"BookMyShow / Cinema",cat:"🎬 OTT & Entertainment",keys:["bookmyshow","movie","cinema","imax","theatre"],bg:"#C4242B",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 10h5M16 10h5M3 14h5M16 14h5"/></svg>`},
-
-  // Travel, Fuel & Toll
-  {brand:"Petrol / Diesel",cat:"⛽ Petrol & Travel",keys:["petrol","diesel","fuel","shell","hp","indian oil","bpcl"],bg:"#ea580c",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="10" height="16" rx="2"/><path d="M14 9h2a2 2 0 012 2v5a1.5 1.5 0 003 0V8l-2-2"/><path d="M7 8h4v4H7z"/></svg>`},
-  {brand:"FASTag / Toll Gate",cat:"🛣️ Toll & FASTag",keys:["fastag","toll","nhai","highway"],bg:"#0f766e",fg:"#fde047",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19L9 5M20 19L15 5M12 6v3M12 12v3M12 18v2"/></svg>`},
-  {brand:"Uber / Ola / Rapido",cat:"⛽ Petrol & Travel",keys:["uber","ola","rapido","auto","cab","taxi"],bg:"#111111",fg:"#a3e635",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l2-5h10l2 5"/><rect x="3" y="13" width="18" height="5" rx="2"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>`},
-  {brand:"IRCTC / RedBus / Flight",cat:"⛽ Petrol & Travel",keys:["irctc","train","redbus","bus","flight","indigo","ticket"],bg:"#1d4ed8",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 21l2-3M16 21l-2-3"/><circle cx="8.5" cy="14.5" r="1"/><circle cx="15.5" cy="14.5" r="1"/></svg>`},
-
-  // Shopping & Dress
-  {brand:"Amazon",cat:"🛍️ Shopping & Dress",keys:["amazon"],bg:"#232F3E",fg:"#FF9900",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 15c4.8 3.5 11.2 3.5 16 0"/><path d="M17.5 13.5l2.8 1.2-1 2.8"/><path d="M8 11l3-6 3 6M9 9h4"/></svg>`},
-  {brand:"Flipkart",cat:"🛍️ Shopping & Dress",keys:["flipkart"],bg:"#2874F0",fg:"#FFE500",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 7h13l-1.5 8H7.5L6 7z"/><path d="M6 7L5 4H3"/><circle cx="9" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/></svg>`},
-  {brand:"Zudio / Trends / Max",cat:"🛍️ Shopping & Dress",keys:["zudio","trends","max","myntra","ajio","meesho","pothys","saravana","dress","clothes"],bg:"#db2777",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7a4 4 0 018 0"/><rect x="4" y="7" width="16" height="13" rx="3"/></svg>`},
-
-  // Telecom & Bills
-  {brand:"Jio Recharge",cat:"📱 Mobile & Broadband",keys:["jio"],bg:"#0f3cc9",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="7" r="1.6"/><path d="M6 10h2v5a3 3 0 01-3 3v-2a1 1 0 001-1v-5zm4 0h2v8h-2v-8zm6.5 0a4 4 0 110 8 4 4 0 010-8zm0 2a2 2 0 100 4 2 2 0 000-4z"/></svg>`},
-  {brand:"Airtel / Vi / ACT WiFi",cat:"📱 Mobile & Broadband",keys:["airtel","vi","bsnl","act","wifi","broadband","fiber"],bg:"#e11d48",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9a12 12 0 0116 0"/><path d="M7.5 12.5a7 7 0 019 0"/><circle cx="12" cy="16.5" r="1.5" fill="currentColor"/></svg>`},
-  {brand:"TNEB / Electricity Bill",cat:"⚡ EB & Gas Bills",keys:["eb","tneb","electricity","current","power"],bg:"#ca8a04",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>`},
-  {brand:"Gas Cylinder / Water Can",cat:"⚡ EB & Gas Bills",keys:["gas","indane","hp gas","bharat gas","cylinder","water","can"],bg:"#dc2626",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c3 4 6 6.5 6 11a6 6 0 11-12 0c0-4.5 3-7 6-11z"/></svg>`},
-
-  // Health, Salon, Service, Temple, Loan
-  {brand:"Apollo / MedPlus / Hospital",cat:"💊 Medical & Pharmacy",keys:["apollo","medplus","medical","hospital","pharmacy","doctor","scan","lab"],bg:"#0d9488",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6V4z"/></svg>`},
-  {brand:"Naturals / Salon",cat:"💇 Salon & Parlour",keys:["naturals","green trends","salon","haircut","parlour","spa"],bg:"#be185d",fg:"#fce7f3",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L19 18M8 15.5L19 6"/></svg>`},
-  {brand:"Bike / Car Service",cat:"🔧 Service & Maintenance",keys:["bike","car","service","puncture","wash","mechanic","ac service"],bg:"#475569",fg:"#f1f5f9",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 005.4-5.4l-2.2 2.2-2-2 2.2-2.2z"/></svg>`},
-  {brand:"Temple / Kovil / Pooja",cat:"🛕 Temple & Pooja",keys:["temple","kovil","pooja","archanai","hundi","flowers"],bg:"#b45309",fg:"#fef08a",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l6 6H6l6-6z"/><path d="M7 9h10v4H7zM5 13h14v7H5z"/></svg>`},
-  {brand:"LIC / Star Health",cat:"🛡️ Insurance",keys:["lic","insurance","policy","star health","acko"],bg:"#1e40af",fg:"#facc15",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>`},
-  {brand:"Loan EMI / Bank Loan",cat:LOAN_CAT,keys:["emi","loan","bajaj","hdfc loan","home loan","car loan","gold loan"],bg:"#92400e",fg:"#fde047",svg:`<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="13" height="17" rx="2.5" fill="#fef3c7"/><path d="M7.5 8h6M7.5 11.5h4" stroke="#92400e" stroke-width="1.8" stroke-linecap="round"/><circle cx="16.5" cy="16.5" r="5" fill="#f59e0b"/><path d="M14.8 15h3.4M14.8 16.6h3.4M16.5 15c.8 0 1.2.4 1.2 1s-.4 1-1.2 1l1.5 2" stroke="#451a03" stroke-width="1.3" stroke-linecap="round"/></svg>`}
+  {brand:"Starbucks / Hotel",cat:"🍽️ Food & Dining",keys:["starbucks","hotel","restaurant","biryani","dinner","lunch"],bg:"#00704A",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M16 3v18M16 3c2.5 0 4 2 4 5h-4"/></svg>`},
+  {brand:"Uber",cat:"⛽ Travel & Fuel",keys:["uber"],bg:"#111111",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 5v8a6 6 0 0012 0V5"/></svg>`},
+  {brand:"Ola / Rapido / Auto",cat:"⛽ Travel & Fuel",keys:["ola","rapido","auto","cab"],bg:"#1c2b1e",fg:"#a3e635",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l2-5h10l2 5"/><rect x="3" y="13" width="18" height="5" rx="2"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>`},
+  {brand:"Petrol / Diesel",cat:"⛽ Travel & Fuel",keys:["petrol","diesel","fuel","shell","hp","indian oil","bpcl"],bg:"#ea580c",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="10" height="16" rx="2"/><path d="M14 9h2a2 2 0 012 2v5a1.5 1.5 0 003 0V8l-2-2"/><path d="M7 8h4v4H7z"/></svg>`},
+  {brand:"FASTag / Toll",cat:"🛣️ FASTag & Toll",keys:["fastag","toll","highway","parking"],bg:"#0284c7",fg:"#fde047",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18h16M6 18V7h4v11M10 9l10-3"/><circle cx="8" cy="10" r="1" fill="currentColor"/></svg>`},
+  {brand:"IRCTC / Train / Bus",cat:"⛽ Travel & Fuel",keys:["irctc","train","redbus","bus","flight"],bg:"#1d4ed8",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 21l2-3M16 21l-2-3"/><circle cx="8.5" cy="14.5" r="1"/><circle cx="15.5" cy="14.5" r="1"/></svg>`},
+  {brand:"Amazon",cat:"🛍️ Shopping",keys:["amazon"],bg:"#232F3E",fg:"#FF9900",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 15c4.8 3.5 11.2 3.5 16 0"/><path d="M17.5 13.5l2.8 1.2-1 2.8"/><path d="M8 11l3-6 3 6M9 9h4"/></svg>`},
+  {brand:"Flipkart",cat:"🛍️ Shopping",keys:["flipkart"],bg:"#2874F0",fg:"#FFE500",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 7h13l-1.5 8H7.5L6 7z"/><path d="M6 7L5 4H3"/><circle cx="9" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/></svg>`},
+  {brand:"Myntra / Ajio / Meesho",cat:"🛍️ Shopping",keys:["myntra","ajio","meesho","dress","clothes"],bg:"#db2777",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7a4 4 0 018 0"/><rect x="4" y="7" width="16" height="13" rx="3"/></svg>`},
+  {brand:"DMart / Supermarket",cat:"🛒 Groceries",keys:["dmart","reliance","supermarket","grocery","groceries"],bg:"#15803d",fg:"#fde047",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14l-1.2 9H6.2L5 9z"/><path d="M9 9V6a3 3 0 016 0v3"/></svg>`},
+  {brand:"Blinkit / Zepto / BB",cat:"🛒 Groceries",keys:["blinkit","zepto","bigbasket","instamart"],bg:"#eab308",fg:"#111",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>`},
+  {brand:"Jio / JioFiber",cat:"📱 Mobile & Broadband",keys:["jio","jiofiber"],bg:"#0f3cc9",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="7" r="1.6"/><path d="M6 10h2v5a3 3 0 01-3 3v-2a1 1 0 001-1v-5zm4 0h2v8h-2v-8zm6.5 0a4 4 0 110 8 4 4 0 010-8zm0 2a2 2 0 100 4 2 2 0 000-4z"/></svg>`},
+  {brand:"Airtel / ACT WiFi",cat:"📱 Mobile & Broadband",keys:["airtel","vi","bsnl","act","wifi","broadband","fiber"],bg:"#e11d48",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9a12 12 0 0116 0"/><path d="M7.5 12.5a7 7 0 019 0"/><circle cx="12" cy="16.5" r="1.5" fill="currentColor"/></svg>`},
+  {brand:"EB / Electricity Bill",cat:"⚡ Bills & EB",keys:["eb","tneb","electricity","current","power"],bg:"#ca8a04",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>`},
+  {brand:"Gas Cylinder / Water Can",cat:"💧 Water & Gas",keys:["gas","indane","hp gas","bharat gas","water","bisleri"],bg:"#0891b2",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c3 4 6 6.5 6 11a6 6 0 11-12 0c0-4.5 3-7 6-11z"/></svg>`},
+  {brand:"Apollo / Medical",cat:"💊 Medical",keys:["apollo","medplus","medical","hospital","pharmacy","doctor"],bg:"#0d9488",fg:"#fff",svg:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6V4z"/></svg>`},
+  {brand:"Maid / Laundry / Ironing",cat:"🧹 Maid & Laundry",keys:["maid","servant","laundry","ironing","dhobi","cleaning"],bg:"#4f46e5",fg:"#e0e7ff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4l6 6-9 9H5v-6l9-9z"/><path d="M12 6l6 6"/></svg>`},
+  {brand:"Temple / Pooja / Donation",cat:"🛕 Temple & Donation",keys:["temple","kovil","pooja","donation","charity","hundi"],bg:"#b45309",fg:"#fef08a",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l3 4H9l3-4zM7 7h10l1 4H6l1-4zM5 11h14v9H5v-9z"/><path d="M10 20v-5h4v5"/></svg>`},
+  {brand:"LIC / Insurance",cat:"🛡️ Insurance",keys:["lic","insurance","policy","star health"],bg:"#1e40af",fg:"#facc15",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>`},
+  {brand:"Loan EMI / Bank Loan",cat:LOAN_CAT,keys:["emi","loan","bajaj","hdfc loan","home loan","car loan"],bg:"#92400e",fg:"#fde047",svg:`<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="13" height="17" rx="2.5" fill="#fef3c7"/><path d="M7.5 8h6M7.5 11.5h4" stroke="#92400e" stroke-width="1.8" stroke-linecap="round"/><circle cx="16.5" cy="16.5" r="5" fill="#f59e0b"/><path d="M14.8 15h3.4M14.8 16.6h3.4M16.5 15c.8 0 1.2.4 1.2 1s-.4 1-1.2 1l1.5 2" stroke="#451a03" stroke-width="1.3" stroke-linecap="round"/></svg>`}
 ];
 
 const CAT_STYLES={
-  "dth":{bg:"#0284c7",fg:"#e0f2fe",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 13c0-5 4-9 9-9"/><path d="M8 13c0-2.8 2.2-5 5-5"/><path d="M5 17l5-4 4 4H5z" fill="currentColor" stroke="none"/></svg>`},
-  "toll":{bg:"#0f766e",fg:"#ccfbf1",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19L9 5M20 19L15 5M12 6v3M12 12v3M12 18v2"/></svg>`},
-  "milk":{bg:"#1d4ed8",fg:"#dbeafe",svg:`<svg viewBox="0 0 24 24" fill="none"><path d="M9 3h6v3l2 3v11a1 1 0 01-1 1H8a1 1 0 01-1-1V9l2-3V3z" fill="#fff"/><path d="M7 13h10v7H7v-7z" fill="#60a5fa"/></svg>`},
-  "tea":{bg:"#00704A",fg:"#d1fae5",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h11v7a5 5 0 01-5 5h-1a5 5 0 01-5-5V8z"/><path d="M16 10h2a2 2 0 010 4h-2"/></svg>`},
-  "maid":{bg:"#0d9488",fg:"#ccfbf1",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>`},
-  "temple":{bg:"#b45309",fg:"#fef08a",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l6 6H6l6-6z"/><path d="M7 9h10v4H7zM5 13h14v7H5z"/></svg>`},
+  "dth":{bg:"#be185d",fg:"#fbcfe8",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M8 21h8M12 18v3"/><path d="M9.5 10l5 2.5-5 2.5v-5z" fill="currentColor"/></svg>`},
+  "fastag":{bg:"#0284c7",fg:"#fde047",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18h16M6 18V7h4v11M10 9l10-3"/></svg>`},
+  "water":{bg:"#0891b2",fg:"#cffafe",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c3 4 6 6.5 6 11a6 6 0 11-12 0c0-4.5 3-7 6-11z"/></svg>`},
+  "snack":{bg:"#78350f",fg:"#fde68a",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h12v6a5 5 0 01-5 5H9a5 5 0 01-5-5V9z"/><path d="M16 11h2a2 2 0 010 4h-2"/></svg>`},
+  "maid":{bg:"#4f46e5",fg:"#e0e7ff",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4l6 6-9 9H5v-6l9-9z"/></svg>`},
+  "temple":{bg:"#b45309",fg:"#fef08a",svg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l3 4H9l3-4zM5 11h14v9H5v-9z"/></svg>`},
   "chicken":{bg:"#9a3412",fg:"#fed7aa",svg:`<svg viewBox="0 0 24 24" fill="none"><path d="M14.5 4.5c2.8 0 5 2.2 5 5 0 2.1-1.3 4-3.2 4.7l-3.8 1.4-2.6-2.6 1.4-3.8c.7-1.9 2.6-3.2 4.7-3.2z" fill="#fb923c"/><path d="M9.9 13L5.6 17.3a1.6 1.6 0 11-2.2-2.2 1.6 1.6 0 112.2 2.2L9.9 13" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round"/></svg>`},
   "fish":{bg:"#0369a1",fg:"#bae6fd",svg:`<svg viewBox="0 0 24 24" fill="none"><path d="M3 12c3.5-4.5 9.5-5.5 14-2l4-3v10l-4-3c-4.5 3.5-10.5 2.5-14-2z" fill="#38bdf8"/><circle cx="7.5" cy="11.2" r="1.2" fill="#082f49"/></svg>`},
   "fruit":{bg:"#be123c",fg:"#fecdd3",svg:`<svg viewBox="0 0 24 24" fill="none"><path d="M12 7c-3.5-1-6.5 1.5-6.5 5.5 0 4.2 3 7.5 6.5 7.5s6.5-3.3 6.5-7.5C18.5 8.5 15.5 6 12 7z" fill="#fb7185"/><path d="M12 7c0-2.5 1.5-4 3.5-4" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round"/></svg>`},
@@ -596,7 +668,9 @@ const me=()=>{try{return localStorage.getItem("kudumbam.me")}catch(e){return nul
 let S=null,tab="home",P=null,R=emptyR(),synced={},ready=false,L0=fix(load()),flt="all",iflt="all",acflt="all",ctab="c",ce="",asked=false;
 let locked=true,booted=false,idleTimer=null,lastActive=Date.now();
 let navOpen=true;
-let chatMsgs=[],aiBusy=false;
+let chatMsgs=[];
+let aiLoading=false;
+let pinShake=false;
 
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 let mon=today().slice(0,7);
@@ -618,6 +692,7 @@ const accObj=id=>S.acc.find(a=>String(a.id)===String(id));
 const accName=id=>{const a=accObj(id);return a?a.name+" ("+who(a.w)+")":""};
 const accBal=a=>{if(!a.id)return a.bal||0;const m=x=>x.ac&&String(x.ac)===String(a.id);return (a.bal||0)+sum(S.inc.filter(m))-sum(S.exp.filter(m))-sum(S.sav.filter(m))};
 function shift(n){const[y,m]=mon.split("-").map(Number),t=y*12+m-1+n;mon=Math.floor(t/12)+"-"+String(t%12+1).padStart(2,"0")}
+function prevMonthStr(m){const[y,mo]=m.split("-").map(Number),t=y*12+mo-2;return Math.floor(t/12)+"-"+String(t%12+1).padStart(2,"0")}
 
 function applyLoanDeduction(loanId,amt){
   const l=S.loans.find(x=>String(x.id)===String(loanId));
@@ -633,7 +708,7 @@ function revertLoanDeduction(loanId,paidAmt){
   if(l&&paidAmt)l.out=Math.round((l.out||0)+paidAmt);
 }
 
-/* ---------- Daily Smart Suggestion + Gemini AI Assistant ---------- */
+/* ---------- Daily Smart Suggestion + Conversational Tanglish AI ---------- */
 function getDailySuggestion(){
   const curM=today().slice(0,7);
   const I=income(curM),E=inM(S.exp,curM),SV=inM(S.sav,curM);
@@ -669,101 +744,229 @@ function getDailySuggestion(){
     ? `🌟 Super! Intha maasam varumanathula <b>${savRate}%</b> (${inr(sv)}) save pannirukeenga. Itha Gold, SIP illa Emergency fund-la continue pannunga.`
     : `🎯 Intha maasam savings rate <b>${savRate}%</b> (${inr(sv)}). 20% target (${inr(I*0.2)}) reach panna innum ${inr(Math.max(0,I*0.2-sv))} save panna pothum.`
   );
+
   const daySeed=Math.floor(Date.now()/86400000);
   return pool[daySeed%pool.length];
 }
 
-function buildFamilyContext(){
-  const curM=mon;
-  const I=income(curM),E=inM(S.exp,curM),SV=inM(S.sav,curM),INC=inM(S.inc,curM);
-  const sp=sum(E),sv=sum(SV),em=emi(),left=I-sp-sv;
-  const people=WHO().map(([k,n])=>`${n}: Varavu ₹${incOf(k,curM)}, Selavu ₹${sum(E.filter(x=>x.w===k))}, Savings ₹${sum(SV.filter(x=>x.w===k))}, Bal ₹${incOf(k,curM)-sum(E.filter(x=>x.w===k))-sum(SV.filter(x=>x.w===k))}`).join(" | ");
-  const accs=S.acc.map(a=>`${a.name} (${a.kind}, ${who(a.w)}): ₹${accBal(a)}`).join(", ")||"None";
-  const lns=S.loans.map(l=>`${l.name}: Baaki ₹${l.out}, EMI ₹${l.emi}, Rate ${l.rate||0}%`).join(", ")||"None";
-  const recentExp=byDate(E).slice(0,25).map(x=>`${x.d}: ${x.n||x.cat} (${x.cat}) ₹${x.amt} by ${whoS(x.w)}`).join("\n")||"None";
-  const recentSav=byDate(S.sav).slice(0,15).map(x=>`${x.d}: ${x.type} ${x.n||""} ₹${x.amt} by ${whoS(x.w)}`).join("\n")||"None";
-  return `Today: ${today()}, Selected Month: ${monName(curM)}
-Members: ${S.a}, ${S.b}, ${S.c||"Appa"}, ${S.d||"Amma"}
-Month Totals: Income ₹${I}, Expense ₹${sp}, Savings ₹${sv}, Monthly EMI ₹${em}, Remaining Balance ₹${left}
-Emergency Fund: Saved ₹${emSaved()} / Target ₹${S.et||0}
-Per-Person (${monName(curM)}): ${people}
-Accounts: ${accs}
-Loans: ${lns}
-Recent Expenses (${monName(curM)}):
-${recentExp}
-Recent Savings:
-${recentSav}`;
+function buildFinanceContext(){
+  const curM=mon,lm=prevMonthStr(curM);
+  const E=inM(S.exp,curM),SV=inM(S.sav,curM);
+  const lE=inM(S.exp,lm),lSV=inM(S.sav,lm);
+  const cMap={};E.forEach(e=>cMap[e.cat]=(cMap[e.cat]||0)+e.amt);
+  const people=WHO().map(([k,n])=>({
+    name:n,
+    varavu:Math.round(incOf(k,curM)),
+    selavu:Math.round(sum(E.filter(x=>x.w===k))),
+    savings:Math.round(sum(SV.filter(x=>x.w===k))),
+    balance:Math.round(incOf(k,curM)-sum(E.filter(x=>x.w===k))-sum(SV.filter(x=>x.w===k)))
+  }));
+  const accounts=S.acc.map(a=>({
+    name:a.name,kind:a.kind,owner:who(a.w),balance:Math.round(accBal(a))
+  }));
+  const loans=S.loans.map(l=>({
+    name:l.name,remaining:Math.round(l.out||0),emi:Math.round(l.emi||0),ratePct:l.rate||0
+  }));
+  const recent=[
+    ...S.exp.map(x=>({t:"Selavu",d:x.d,who:who(x.w),cat:x.cat,note:x.n||"",amt:x.amt,acc:accName(x.ac)})),
+    ...S.inc.map(x=>({t:"Varavu",d:x.d,who:who(x.w),cat:x.type,note:x.n||"",amt:x.amt,acc:accName(x.ac)})),
+    ...S.sav.map(x=>({t:"Savings",d:x.d,who:who(x.w),cat:x.type,note:x.n||"",amt:x.amt,acc:accName(x.ac)}))
+  ].sort((a,b)=>(b.d||"").localeCompare(a.d||"")).slice(0,40);
+
+  return JSON.stringify({
+    today:today(),
+    selectedMonth:monName(curM),
+    selectedMonthSummary:{
+      totalVaravu:Math.round(income(curM)),
+      totalSelavu:Math.round(sum(E)),
+      totalSavings:Math.round(sum(SV)),
+      meedhamBalance:Math.round(income(curM)-sum(E)-sum(SV)),
+      monthlyEMI:Math.round(emi()),
+      categoryTotals:cMap,
+      personBreakdown:people
+    },
+    previousMonthSummary:{
+      month:monName(lm),
+      totalVaravu:Math.round(income(lm)),
+      totalSelavu:Math.round(sum(lE)),
+      totalSavings:Math.round(sum(lSV))
+    },
+    allTimeTotals:{
+      totalSelavu:Math.round(sum(S.exp)),
+      totalSavings:Math.round(sum(S.sav)),
+      emergencyFundSaved:Math.round(emSaved()),
+      emergencyFundTarget:Math.round(S.et||0)
+    },
+    accounts,
+    loans,
+    recentTransactions:recent
+  });
 }
 
-function formatAIText(txt){
-  return esc(txt)
+function fmtAIText(raw){
+  return esc(raw)
     .replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")
+    .replace(/^\*\s+/gm,"• ")
     .replace(/\n/g,"<br>");
 }
 
-async function askGeminiAI(userQ){
-  const sysPrompt=`Nee "K ❤️ M Family" app-oda friendly, smart, warm AI financial assistant (Gemini style).
-- Always reply in natural, friendly Tanglish (Tamil written in English letters, matching the user's vibe) — crisp, helpful, encouraging, and clear with bullet points when needed.
-- Use ONLY the exact numbers from the family data provided below. Never invent transactions.
-- Give practical, actionable suggestions (budgeting, gold/chit/SIP savings, loan prepayment, daily spend limit) like a caring family financial advisor.
+async function callGeminiAPI(userQ){
+  const key=((S&&S.gkey)||DEFAULT_GEMINI_KEY||"").trim();
+  if(!key)return null;
+  const sysPrompt=`You are Gemini, Karthik Mohan's personal AI collaborator inside his "K ❤️ M Family" finance app.
+Talk like a warm, sharp, supportive peer in natural conversational Tanglish (Tamil written in English letters mixed with clear English financial terms)—direct, candid, and practical, never robotic or stiff.
+Start directly with the answer in sentence 1 (no "Here is..." or robotic intros). Use exact ₹ numbers from the live family JSON data below. Use bullet points (•) when listing items, and **bold** key figures. Keep responses focused and proportional to the question.
 
-FAMILY DATA:
-${buildFamilyContext()}`;
+LIVE FAMILY DATA:
+${buildFinanceContext()}`;
 
   const history=chatMsgs.slice(-6).map(m=>({
     role:m.role==="user"?"user":"model",
     parts:[{text:m.role==="user"?m.text:(m.raw||m.html.replace(/<[^>]+>/g," "))}]
   }));
-  history.push({role:"user",parts:[{text:userQ}]});
 
-  try{
-    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        systemInstruction:{parts:[{text:sysPrompt}]},
-        contents:history,
-        generationConfig:{temperature:0.65,maxOutputTokens:650}
-      })
-    });
-    if(!res.ok)throw new Error("API "+res.status);
-    const data=await res.json();
-    const reply=data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if(!reply)throw new Error("Empty reply");
-    return {raw:reply,html:formatAIText(reply)};
-  }catch(e){
-    const fallback=answerLocalAI(userQ);
-    return {raw:fallback.replace(/<[^>]+>/g," "),html:fallback};
+  const models=["gemini-3.8-flash","gemini-3.5-flash","gemini-3.5-flash-lite","gemini-flash-latest"];
+  for(const mdl of models){
+    try{
+      const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mdl}:generateContent`,{
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "x-goog-api-key":key
+        },
+        body:JSON.stringify({
+          systemInstruction:{parts:[{text:sysPrompt}]},
+          contents:[...history,{role:"user",parts:[{text:userQ}]}],
+          generationConfig:{temperature:0.65,maxOutputTokens:550}
+        })
+      });
+      if(!res.ok)continue;
+      const data=await res.json();
+      const txt=data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if(txt)return txt.trim();
+    }catch(e){}
   }
+  return null;
 }
 
 function answerLocalAI(qRaw){
   const q=String(qRaw||"").trim().toLowerCase();
-  const curM=mon;
-  const I=income(curM),E=inM(S.exp,curM),SV=inM(S.sav,curM),INC=inM(S.inc,curM);
+  const useLast=q.includes("last month")||q.includes("kadantha maasam")||q.includes("previous month")||q.includes("pona maasam");
+  const targetM=useLast?prevMonthStr(mon):mon;
+  const mLabel=monName(targetM);
+
+  const I=income(targetM),E=inM(S.exp,targetM),SV=inM(S.sav,targetM),INC=inM(S.inc,targetM);
   const sp=sum(E),sv=sum(SV),em=emi(),left=I-sp-sv;
 
-  if(q.includes("inniku")||q.includes("today")){
+  if(/^(hi|hello|hey|vanakkam|gm|gn|epdi|enna panra|how are|thanks|nandri|super|ok|okay)\b/.test(q)&&q.length<28){
+    if(q.includes("thanks")||q.includes("nandri")||q.includes("super")){
+      return `Eppovum ready ${esc(S.a)}! 😄 Vera ethavathu kanakku paakanum na—budget, loan, savings, illa oru item selavu—kelunga!`;
+    }
+    return `Vanakkam <b>${esc(S.a)}</b>! 😊 Nalla irukken. Ippo <b>${mLabel}</b> meedham <b>${inr(left)}</b> iruku. Enna paakanum? Selavu breakdown, bank balance, loan plan, illa savings advice—freeya kelunga!`;
+  }
+
+  if(q.includes("compare")||q.includes("diff")||q.includes("vithiyasam")||(useLast&&(q.includes("selavu")||q.includes("budget")||q.includes("epdi")))){
+    const curE=sum(inM(S.exp,mon)),prevE=sum(inM(S.exp,prevMonthStr(mon)));
+    const curS=sum(inM(S.sav,mon)),prevS=sum(inM(S.sav,prevMonthStr(mon)));
+    const diff=curE-prevE;
+    return `<b>${monName(prevMonthStr(mon))} vs ${monName(mon)}:</b><br>• Selavu: ${inr(prevE)} → <b>${inr(curE)}</b> (${diff>0?`+${inr(diff)} adhigam`:`${inr(Math.abs(diff))} kammi`})<br>• Savings: ${inr(prevS)} → <b>${inr(curS)}</b><br><br>${diff>0?"Intha maasam konjam selavu yeriruku—konjam watch panna nallathu!":"Super! Kadantha maasatha vida intha maasam selavu control-la iruku 👍"}`;
+  }
+
+  if(q.includes("advice")||q.includes("tip")||q.includes("epdi save")||q.includes("kuraika")||q.includes("reduce")||q.includes("plan")||q.includes("suggest")){
+    const cMap={};E.forEach(e=>cMap[e.cat]=(cMap[e.cat]||0)+e.amt);
+    const top=Object.entries(cMap).sort((a,b)=>b[1]-a[1])[0];
+    const dNow=new Date(),daysInM=new Date(dNow.getFullYear(),dNow.getMonth()+1,0).getDate();
+    const remDays=Math.max(1,daysInM-dNow.getDate()+1);
+    const hiLoan=S.loans.filter(l=>l.out>0).sort((a,b)=>b.rate-a.rate)[0];
+    let ans=`<b>Ungal ${mLabel} Smart Action Plan:</b><br>`;
+    ans+=`• <b>Daily Safe Limit:</b> Meedham ${inr(left)} iruku—meedhi ${remDays} naalaiku <b>${inr(Math.max(0,left/remDays))}/day</b>-kulla selavu pannunga.<br>`;
+    if(top)ans+=`• <b>Top Spend Control:</b> Adhigama selavu aanathu <b>${esc(top[0])}</b> (${inr(top[1])}). Ithula 15% kuraichaale <b>${inr(top[1]*0.15)}</b> micham aagum.<br>`;
+    if(hiLoan)ans+=`• <b>Loan Focus:</b> <b>${esc(hiLoan.name)}</b> (${hiLoan.rate||0}% interest) baaki ${inr(hiLoan.out)} iruku—extra panam kidaicha ithula konjam extra pay pannunga.<br>`;
+    ans+=`• <b>Savings Target:</b> Income-la 20% (${inr(I*0.2)}) save panna try pannunga (ippo ${pct(sv,I)}%).`;
+    return ans;
+  }
+
+  if(q.includes("inniku")||q.includes("today")||q.includes("indru")){
     const td=today();
     const te=S.exp.filter(x=>x.d===td),ti=S.inc.filter(x=>x.d===td),ts=S.sav.filter(x=>x.d===td);
-    if(!te.length&&!ti.length&&!ts.length)return `Inniku (${td}) innum entha entry-um podala. Keezha <b>+</b> press panni add pannunga!`;
-    return `<b>Inniku (${td}) Kanakku:</b><br>• Selavu: <b>${inr(sum(te))}</b><br>• Varavu: <b>${inr(sum(ti))}</b><br>• Savings: <b>${inr(sum(ts))}</b>`;
+    if(!te.length&&!ti.length&&!ts.length)return `Inniku (${td}) innum entha entry-um podala. Right-side keezha irukura <b>+</b> button press panni add pannunga!`;
+    return `<b>Inniku (${td}) Kanakku:</b><br>• Selavu: <b>${inr(sum(te))}</b> (${te.length} entries)<br>• Varavu: <b>${inr(sum(ti))}</b><br>• Savings: <b>${inr(sum(ts))}</b>`+
+      (te.length?`<br><br><b>Items:</b> `+te.map(x=>`${esc(x.n||x.cat)} (${inr(x.amt)})`).join(", "):"");
   }
-  for(const [k,nm] of WHO()){
+  if(q.includes("nethu")||q.includes("yesterday")){
+    const d=new Date();d.setDate(d.getDate()-1);const yd=ds(d);
+    const te=S.exp.filter(x=>x.d===yd);
+    return te.length?`Nethu (${yd}) mothham <b>${inr(sum(te))}</b> selavu aagiruku:<br>`+te.map(x=>`• ${esc(x.n||x.cat)} — <b>${inr(x.amt)}</b> (${esc(who(x.w))})`).join("<br>"):`Nethu (${yd}) selavu entries ethuvum illa.`;
+  }
+
+  const people=[["a",S.a],["b",S.b],["c",S.c||"Appa"],["d",S.d||"Amma"],["f","Veedu"]];
+  for(const [k,nm] of people){
     if(nm&&q.includes(nm.toLowerCase())){
-      const v=incOf(k,curM),s=sum(E.filter(x=>x.w===k)),svk=sum(SV.filter(x=>x.w===k)),b=v-s-svk;
-      return `<b>${esc(nm)} (${monName(curM)}):</b><br>• Varavu: <b>${inr(v)}</b><br>• Selavu: <b>${inr(s)}</b><br>• Savings: <b>${inr(svk)}</b><br>• Meedham Bal: <b>${inr(b)}</b>`;
+      const v=incOf(k,targetM),s=sum(E.filter(x=>x.w===k)),svk=sum(SV.filter(x=>x.w===k)),b=v-s-svk;
+      const pExp=E.filter(x=>x.w===k);
+      let topTxt="";
+      if(pExp.length){
+        const m={};pExp.forEach(x=>m[x.cat]=(m[x.cat]||0)+x.amt);
+        const [tc,tv]=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];
+        topTxt=`<br>• Adhigam selavu: <b>${esc(tc)}</b> (${inr(tv)})`;
+      }
+      return `<b>${esc(nm)} (${mLabel}):</b><br>• Varavu: <b>${inr(v)}</b><br>• Selavu: <b>${inr(s)}</b><br>• Savings: <b>${inr(svk)}</b><br>• Meedham Bal: <b>${inr(b)}</b>${topTxt}`;
     }
   }
-  if(q.includes("bank")||q.includes("cash")||q.includes("balance")){
-    if(!S.acc.length)return "Innum Bank / Cash accounts add pannala.";
-    return `<b>Unga Bank & Cash Balance:</b><br>`+S.acc.map(a=>`• ${a.kind==="cash"?"💵":"🏦"} <b>${esc(a.name)}</b> (${esc(who(a.w))}): <b>${inr(accBal(a))}</b>`).join("<br>");
+
+  const stopWords=new Set(["evlo","evalo","selavu","varavu","savings","intha","maasam","last","pona","kadantha","month","total","enna","epdi","iruku","irukku","pannanga","paniruka","panirukom","panalam","pannalam","sollu","kaatu","kattu","details","status","amount","panam","aachu","aagiruku"]);
+  const words=q.split(/[\s,?.!]+/).filter(w=>w.length>=2&&!stopWords.has(w));
+  if(words.length){
+    const matchM=E.filter(x=>words.some(w=>(String(x.cat)+" "+String(x.n)).toLowerCase().includes(w)));
+    const matchAll=S.exp.filter(x=>words.some(w=>(String(x.cat)+" "+String(x.n)).toLowerCase().includes(w)));
+    const matchSav=S.sav.filter(x=>words.some(w=>(String(x.type)+" "+String(x.n)).toLowerCase().includes(w)));
+    if(matchM.length||matchAll.length||matchSav.length){
+      let out="";
+      if(matchM.length){
+        out+=`<b>${mLabel} Selavu (${esc(words.join(" "))}):</b> <b>${inr(sum(matchM))}</b> (${matchM.length} entries)<br>`+
+          matchM.slice(-5).map(x=>`• ${esc(x.n||x.cat)} — <b>${inr(x.amt)}</b> (${esc(who(x.w))}, ${x.d})`).join("<br>");
+      }else if(matchAll.length){
+        out+=`<b>${mLabel}-la entries illa</b>, aana All-Time total <b>${inr(sum(matchAll))}</b> (${matchAll.length} entries):<br>`+
+          matchAll.slice(-5).map(x=>`• ${esc(x.n||x.cat)} — <b>${inr(x.amt)}</b> (${esc(who(x.w))}, ${x.d})`).join("<br>");
+      }
+      if(matchSav.length){
+        out+=(out?"<br><br>":"")+`<b>Savings (${esc(words.join(" "))}):</b> Total <b>${inr(sum(matchSav))}</b> (${matchSav.length} entries)<br>`+
+          matchSav.slice(-4).map(x=>`• ${esc(x.n||x.type)} — <b>${inr(x.amt)}</b> (${esc(who(x.w))}, ${x.d})`).join("<br>");
+      }
+      return out;
+    }
   }
-  if(q.includes("loan")||q.includes("emi")){
+
+  if(q.includes("bank")||q.includes("cash")||q.includes("account")||q.includes("balance")||q.includes("panam")){
+    if(!S.acc.length)return "Innum Bank / Cash accounts add pannala. Left menu-la <b>Bank/Cash</b> poitu add pannunga!";
+    const lines=S.acc.map(a=>`• ${a.kind==="cash"?"💵":"🏦"} <b>${esc(a.name)}</b> (${esc(who(a.w))}): <b>${inr(accBal(a))}</b>`).join("<br>");
+    const tot=S.acc.reduce((s,a)=>s+accBal(a),0);
+    return `<b>Unga Bank & Cash Balance:</b><br>${lines}<br><br>Mothha iruppu: <b>${inr(tot)}</b>`;
+  }
+
+  if(q.includes("loan")||q.includes("emi")||q.includes("kadan")){
     if(!S.loans.length)return "Super! Ippo entha loan-um illa 🎉";
-    return `<b>Loans & EMI:</b><br>`+S.loans.map(l=>`• <b>${esc(l.name)}</b>: Baaki <b>${inr(l.out)}</b> | EMI ${inr(l.emi)}`).join("<br>");
+    const lines=S.loans.map(l=>`• <b>${esc(l.name)}</b>: Baaki <b>${inr(l.out)}</b> | EMI ${inr(l.emi)} (${l.rate||0}%)`).join("<br>");
+    const tot=S.loans.reduce((s,l)=>s+(+l.out||0),0);
+    return `<b>Loans & EMI Status:</b><br>${lines}<br><br>Mothha kadan baaki: <b>${inr(tot)}</b> | Monthly EMI: <b>${inr(emi())}</b>`;
   }
-  return `<b>${monName(curM)} Quick Snapshot:</b><br>• Varavu: <b>${inr(I)}</b> | Selavu: <b>${inr(sp)}</b> | Savings: <b>${inr(sv)}</b><br>• Meedham: <b>${inr(left)}</b><br><br>💡 ${getDailySuggestion()}`;
+
+  if(q.includes("saving")||q.includes("emergency")||q.includes("gold")||q.includes("chit")||q.includes("sip")){
+    const ef=emSaved();
+    return `<b>Savings & Safety Status:</b><br>• ${mLabel} Savings: <b>${inr(sv)}</b> (${pct(sv,I)}% of income)<br>• Mothha Savings (All time): <b>${inr(sum(S.sav))}</b><br>• 🛡️ Emergency Fund: <b>${inr(ef)}</b>`+(S.et?` / ${inr(S.et)} (${pct(ef,S.et)}%)`:"");
+  }
+
+  if(q.includes("selavu")||q.includes("spend")||q.includes("category")||q.includes("adhigam")||q.includes("naalaiku")){
+    const cMap={};E.forEach(e=>cMap[e.cat]=(cMap[e.cat]||0)+e.amt);
+    const top3=Object.entries(cMap).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([c,v])=>`• ${esc(c)}: <b>${inr(v)}</b> (${pct(v,sp)}%)`).join("<br>");
+    return `<b>${mLabel} Selavu Summary:</b><br>• Mothha Selavu: <b>${inr(sp)}</b><br>• Meedham Balance: <b>${inr(left)}</b>`+(top3?`<br><br><b>Top Categories:</b><br>${top3}`:"");
+  }
+
+  if(q.includes("varavu")||q.includes("income")||q.includes("salary")||q.includes("sambalam")){
+    return `<b>${mLabel} Varavu:</b><br>• Maasa Sambalam: <b>${inr(base())}</b><br>• Extra Varavu entries: <b>${inr(sum(INC))}</b> (${INC.length} entries)<br>• Mothha Varavu: <b>${inr(I)}</b>`;
+  }
+
+  return `<b>${mLabel} Quick Snapshot:</b><br>• Varavu: <b>${inr(I)}</b> | Selavu: <b>${inr(sp)}</b> | Savings: <b>${inr(sv)}</b><br>• Meedham: <b>${inr(left)}</b><br><br>💡 <b>Suggestion:</b> ${getDailySuggestion()}`;
 }
 
 /* ---------- PIN Lock + 1-Min Auto-Lock ---------- */
@@ -794,10 +997,11 @@ function showPin(){
     $("#app").innerHTML=`<div class="pin-box">
       <div class="brand" style="justify-content:center">K <b>❤️</b> M<small>Family</small></div>
       <p class="mute" style="margin-top:10px">🔒 4-Digit PIN podunga</p>
-      <div class="pin-dots">${dots}</div>
+      <div class="pin-dots ${pinShake?"shake":""}">${dots}</div>
       <div class="pin-err">${err}</div>
       <div class="pin-pad">${keys.map(k=>`<button data-pk="${k}">${k}</button>`).join("")}</div>
     </div>`;
+    pinShake=false;
     document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{
       const k=b.dataset.pk;err="";
       if(k==="C")entered="";
@@ -808,7 +1012,7 @@ function showPin(){
           locked=false;resetIdle();
           if(!booted){booted=true;boot()}else{render()}
           return;
-        }else{err="Thappana PIN — marubadi try pannunga";entered=""}
+        }else{err="Thappana PIN — marubadi try pannunga";entered="";pinShake=true}
       }
       drawPin();
     });
@@ -821,7 +1025,7 @@ let sx=0,sy=0,sIgnore=false;
 window.addEventListener("touchstart",e=>{
   const t=e.touches[0];
   sx=t.clientX;sy=t.clientY;
-  sIgnore=!!(document.querySelector(".modal")||e.target.closest(".chips,input,select"));
+  sIgnore=!!(document.querySelector(".modal")||e.target.closest(".chips,input,select,.chat-box"));
 },{passive:true});
 
 window.addEventListener("touchend",e=>{
@@ -903,12 +1107,14 @@ function boot(){
   onValue(ref(rtdb,"fam/main"),snap=>{
     if(snap.exists()){
       P=JSON.parse(JSON.stringify(snap.val()));
+      if(!P.gkey)P.gkey=DEFAULT_GEMINI_KEY;
       synced["fam/main"]=JSON.stringify(P);
       ready=true;
     }else{
       ready=true;
       if(L0&&!P){
-        P=split(L0);R=emptyR();
+        P=split(L0);if(!P.gkey)P.gkey=DEFAULT_GEMINI_KEY;
+        R=emptyR();
         COLS.forEach(c=>R[c]=L0[c]||[]);
         rebuild();save();L0=null;
       }else{P=null}
@@ -953,7 +1159,7 @@ function modal(title,fields,onSave,onDel,label="Save"){
             <span style="color:var(--em)">${isOpen?"▲":"▼"}</span>
           </button>
           ${isOpen?`<div class="ldd-panel">
-            ${f.withBrands?`<input class="ldd-search" id="ddq_${f.k}" placeholder="🔍 Search Sun Direct, Tata Play, Chicken, Fish, Jio..." value="${esc(ddSearch)}">`:""}
+            ${f.withBrands?`<input class="ldd-search" id="ddq_${f.k}" placeholder="🔍 Search DTH, Tata Play, Chicken, Fish, Netflix..." value="${esc(ddSearch)}">`:""}
             ${filtBrands.length?`<div class="ldd-grp">Items & Brands</div>${filtBrands.map((b,bi)=>`<button type="button" class="ldd-item ${curBrand===b.brand?"on":""}" data-ddbrand="${bi}">${renderLogoBadge(b.cat,b.brand,true)}<span>${esc(b.brand)}</span><small>${esc(b.cat.replace(/^(\p{Extended_Pictographic}|\S+)\s+/u,""))}</small></button>`).join("")}`:""}
             <div class="ldd-grp">Categories</div>
             ${filtItems.map(c=>`<button type="button" class="ldd-item ${!curBrand&&curVal===c?"on":""}" data-ddcat="${esc(c)}">${renderLogoBadge(c,"",true)}<span>${esc(c)}</span></button>`).join("")}
@@ -1005,13 +1211,13 @@ const M4=()=>["a","b","c","d"].map(k=>[k,who(k)]),WHO=()=>[...M4(),["f","Veedu"]
 const ACCF=l=>[{k:"ac",l,t:"select",o:S.acc.length?[["","-- Account select pannunga --"],...S.acc.map(a=>[String(a.id),(a.kind==="cash"?"💵 ":"🏦 ")+a.name+" ("+who(a.w)+") — "+inr(accBal(a))])]:[["","-- Mudhalla Bank/Cash tab-la add pannunga --"]]}];
 const LOANF=()=>S.loans.length?[{k:"loanId",l:"Entha Loan-ku pay pannathu?",t:"select",show:v=>v.cat===LOAN_CAT,o:[["","-- Select Loan (optional) --"],...S.loans.map(l=>[String(l.id),l.name+" (Baaki: "+inr(l.out)+")"])]}]:[];
 const FLD={
- exp:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaar selavu?",t:"chips",o:WHO()},{k:"cat",l:"Category / Item / Brand (Logo-oda select pannunga)",t:"logo_dd",withBrands:true},...LOANF(),...ACCF("Entha Account / Cash-la less aaganum?"),{k:"n",l:"Item / Brand / Note (e.g. Sun Direct, Chicken, Netflix...)"},{k:"d",l:"Date",t:"date"}],
+ exp:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaar selavu?",t:"chips",o:WHO()},{k:"cat",l:"Category / Item / Brand (Logo-oda select pannunga)",t:"logo_dd",withBrands:true},...LOANF(),...ACCF("Entha Account / Cash-la less aaganum?"),{k:"n",l:"Item / Brand / Note (e.g. DTH, Chicken, Netflix...)"},{k:"d",l:"Date",t:"date"}],
  sav:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaar save panninaanga?",t:"chips",o:WHO()},{k:"type",l:"Enga save / invest? (Gold, Chit, SIP...)",t:"logo_dd",items:SAVT},...ACCF("Entha Account / Cash-la irundhu?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
  inc:()=>[{k:"amt",l:"Thogai (₹)",t:"number",req:1},{k:"w",l:"Yaarukku?",t:"chips",o:WHO()},{k:"type",l:"Enna varumanam?",t:"logo_dd",items:INCS},...ACCF("Entha Account / Cash-ku vandhudhu?"),{k:"n",l:"Note (optional)"},{k:"d",l:"Date",t:"date"}],
  loans:()=>[{k:"name",l:"Peyar (Car loan, Credit card...)",req:1},{k:"out",l:"Baaki thogai (₹)",t:"number",req:1},{k:"emi",l:"Maasa EMI (₹)",t:"number"},{k:"rate",l:"Interest % (varusham)",t:"number"}]};
 FLD.acc=(isNew=true)=>[
   {k:"kind",l:"Enna account?",t:"chips",o:[["bank","🏦 Bank"],["cash","💵 Cash"]]},
-  {k:"name",l:v=>v.kind==="cash"?"Cash peyar (e.g. Veetu cash / Hand cash)":"Bank peyar (SBI, HDFC, ICICI, Axis, TMB, Indian Bank...)"},
+  {k:"name",l:v=>v.kind==="cash"?"Cash peyar (e.g. Veetu cash / Hand cash / GPay)":"Bank peyar (SBI, HDFC, ICICI, Axis, Indian Bank, KVB...)"},
   {k:"bal",l:isNew?"Thogai (₹)":"Current Balance (₹)",t:"number"},
   ...(isNew?[{k:"addInc",l:"Intha thogai Varavu-la seranuma?",t:"chips",o:[["yes","💼 Aama, Varavu-la serkka"],["no","🏦 Illa, Opening balance matum"]]}]:[]),
   {k:"w",l:v=>v.kind==="cash"?"Yaaroda cash?":"Yaaroda bank?",t:"chips",o:v=>v.kind==="cash"?WHO():M4()}
@@ -1061,14 +1267,15 @@ function settings(){
     {k:"a",l:"Unga peyar"},{k:"b",l:"Wife peyar"},{k:"c",l:"Appa peyar"},{k:"d",l:"Amma peyar"},
     {k:"ia",l:"Unga maasa sambalam (₹)",t:"number"},{k:"ib",l:"Wife maasa sambalam (₹)",t:"number"},
     {k:"ic",l:"Appa varumanam / pension (₹)",t:"number"},{k:"id2",l:"Amma varumanam / pension (₹)",t:"number"},
-    {k:"et",l:"Emergency fund target (₹)",t:"number"},{k:"es",l:"Emergency fund — thodakka thogai (₹)",t:"number"}
+    {k:"et",l:"Emergency fund target (₹)",t:"number"},{k:"es",l:"Emergency fund — thodakka thogai (₹)",t:"number"},
+    {k:"gkey",l:"✨ Gemini AI API Key"}
   ];
   const draw=()=>{
     const cats=getCats();
     m.innerHTML=`<div class="sheet">
       <div class="row"><h2 style="margin:0">Settings ⚙️</h2><button class="ghost sm" id="sx">✕</button></div>
       <div style="margin-top:12px">
-        ${fields.map(f=>`<label>${f.l}</label><input id="sf_${f.k}" type="${f.t||"text"}" ${f.t==="number"?'inputmode="decimal"':""} value="${esc(S[f.k]??({c:"Appa",d:"Amma"}[f.k]??""))}">`).join("")}
+        ${fields.map(f=>`<label>${f.l}</label><input id="sf_${f.k}" type="${f.t||"text"}" ${f.t==="number"?'inputmode="decimal"':""} value="${esc(S[f.k]??(f.k==="gkey"?DEFAULT_GEMINI_KEY:({c:"Appa",d:"Amma"}[f.k]??"")))}">`).join("")}
         <button id="sok" style="width:100%;margin-bottom:16px">Save Settings</button>
       </div>
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
@@ -1077,14 +1284,14 @@ function settings(){
       <div class="sym-grid">${SYMBOLS.map(s=>`<button type="button" class="sym-btn" data-sym="${s}">${s}</button>`).join("")}</div>
       <div class="row" style="gap:8px;align-items:flex-end">
         <div style="width:74px"><label>Symbol</label><input id="csym" value="🧾" style="text-align:center;font-size:18px;margin-bottom:0"></div>
-        <div style="flex:1"><label>Category Name</label><input id="cname" placeholder="e.g. DTH / Snacks / Petrol" style="margin-bottom:0"></div>
+        <div style="flex:1"><label>Category Name</label><input id="cname" placeholder="e.g. Snacks / Petrol" style="margin-bottom:0"></div>
         <button type="button" id="cadd" style="padding:11px 14px">+ Add</button>
       </div>
       <div class="chips" style="margin-top:12px">${cats.map((c,i)=>`<span class="cat-tag">${esc(c)} ${c===LOAN_CAT?"":`<b data-cdel="${i}" title="Remove">✕</b>`}</span>`).join("")}</div>
     </div>`;
     m.querySelector("#sx").onclick=()=>m.remove();
     m.querySelector("#sok").onclick=()=>{
-      fields.forEach(f=>{const e=m.querySelector("#sf_"+f.k);S[f.k]=f.t==="number"?+e.value||0:e.value});
+      fields.forEach(f=>{const e=m.querySelector("#sf_"+f.k);S[f.k]=f.t==="number"?+e.value||0:e.value.trim()});
       m.remove();save();render();
     };
     m.querySelectorAll("[data-sym]").forEach(b=>b.onclick=()=>{m.querySelector("#csym").value=b.dataset.sym});
@@ -1147,7 +1354,7 @@ function donutCard(E){
     const dash=Math.max(0,p*circ-3);
     const offset=-accPct*circ;
     accPct+=p;
-    return `<circle cx="59" cy="59" r="${r}" fill="none" stroke="${colors[i%colors.length]}" stroke-width="14" stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${offset}" stroke-linecap="round"/>`;
+    return `<circle class="donut-seg" cx="59" cy="59" r="${r}" fill="none" stroke="${colors[i%colors.length]}" stroke-width="14" stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${offset}" stroke-linecap="round"/>`;
   }).join("");
   const topList=sorted.slice(0,5).map(([c,v],i)=>`<div class="donut-row">
     <div class="donut-lbl"><span style="width:9px;height:9px;border-radius:50%;background:${colors[i%colors.length]};display:inline-block;flex-shrink:0"></span><span style="overflow:hidden;text-overflow:ellipsis">${esc(c.replace(/^(\p{Extended_Pictographic}|\S+)\s+/u,""))}</span></div>
@@ -1186,7 +1393,7 @@ function home(){
     <div class="lux-big">${inr(left)}</div>
     <div class="lux-sub">
       <span>Savings Rate: ${pct(sv,I)}%</span>
-      <svg width="76" height="22" viewBox="0 0 76 22" fill="none"><path d="M2 18 Q 16 6, 28 13 T 54 7 T 74 3" stroke="#26e09b" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <svg class="lux-spark" width="76" height="22" viewBox="0 0 76 22" fill="none"><path d="M2 18 Q 16 6, 28 13 T 54 7 T 74 3" stroke="#26e09b" stroke-width="2.4" stroke-linecap="round"/></svg>
     </div>
     <div class="lux-stats">
       <div>Varumanam<b>${inr(I)}</b></div>
@@ -1199,7 +1406,7 @@ function home(){
   <div class="daily-ai" data-tab="ai">
     <div class="daily-ai-hdr">
       <span class="daily-ai-tag">✨ Today's AI Suggestion</span>
-      <span class="pill">Ask Gemini ›</span>
+      <span class="pill">Ask AI ›</span>
     </div>
     <div class="daily-ai-txt">${getDailySuggestion()}</div>
   </div>
@@ -1270,28 +1477,34 @@ function loans(){const tot=S.loans.reduce((s,l)=>s+(+l.out||0),0);
 
 function assistant(){
   if(!chatMsgs.length){
-    chatMsgs.push({role:"ai",html:`Vanakkam <b>${esc(S.a)}</b>! 👋 Naan unga family-oda Gemini AI Assistant.<br><br>💡 <b>Today's Suggestion:</b><br>${getDailySuggestion()}<br><br><span class="mute">Budget planning, savings ideas, illa unga exact kanakku pathi ethuvum kelunga!</span>`});
+    chatMsgs.push({role:"ai",html:`Vanakkam <b>${esc(S.a)}</b>! 👋<br><br>💡 <b>Today's Suggestion:</b><br>${getDailySuggestion()}<br><br><span class="mute">✨ Gemini AI connected! Enna venum naalum en kitta freeya kelunga.</span>`});
   }
   const quickQs=[
-    "Intha maasam budget epdi iruku?",
-    "Selavu korakka tips sollu",
-    "Gold / Chit / SIP epdi plan panalam?",
+    "Last month vs intha maasam compare",
+    "Epdi save panalam? Advice sollu",
+    "Inniku selavu?",
     "Bank & Cash balance?",
-    `${S.a} & ${S.b} kanakku`,
-    "Loans seekiram mudikka idea?"
+    `${S.a} kanakku`,
+    "Loans status?"
   ];
-  return `<div class="row" style="margin-top:6px"><h2 style="margin:0">Gemini Family AI ✨</h2><button class="ghost sm" id="aiclear">Clear</button></div>
+  return `<div class="row" style="margin-top:6px">
+    <h2 style="margin:0">AI Assistant ✨</h2>
+    <div class="row" style="gap:6px">
+      <span class="pill">✨ Gemini Live</span>
+      <button class="ghost sm" id="aiclear">Clear</button>
+    </div>
+  </div>
   <div class="card" style="padding:12px">
     <div class="chat-box" id="chatbox">
       ${chatMsgs.map(m=>m.role==="user"?`<div class="msg user">${esc(m.text)}</div>`:`<div class="msg ai">${m.html}</div>`).join("")}
-      ${aiBusy?`<div class="msg ai"><div class="typing-dots"><i></i><i></i><i></i></div></div>`:""}
+      ${aiLoading?`<div class="msg ai"><div class="typing-dots"><span></span><span></span><span></span></div></div>`:""}
     </div>
     <div class="chips" style="margin:4px 0 10px">
       ${quickQs.map(q=>`<button type="button" class="chip" data-aiq="${esc(q)}">${esc(q)}</button>`).join("")}
     </div>
     <div class="chat-bar">
-      <input id="aiinp" placeholder="Gemini kitta ethavathu kelunga...">
-      <button type="button" id="aisend" ${aiBusy?"disabled":""}>Ask ✨</button>
+      <input id="aiinp" placeholder="Enna venum naalum kelunga (Tanglish / English)..." ${aiLoading?"disabled":""}>
+      <button type="button" id="aisend" ${aiLoading?"disabled":""}>Ask</button>
     </div>
   </div>
   <button data-exp="1" style="width:100%;margin-bottom:8px">📤 Export All (Excel / CSV)</button>
@@ -1440,7 +1653,7 @@ function setup(){
   <label>Emergency fund-la ippo irukkura thogai (₹) — optional</label><input id="es" type="number" inputmode="decimal">
   <button id="go" style="width:100%">Start tracking</button></div>`;
   $("#go").onclick=()=>{const v=i=>+$(i).value||0;
-    S={a:$("#a").value||"K",b:$("#b").value||"M",ia:v("#ia"),ib:v("#ib"),c:$("#c").value||"Appa",d:$("#d").value||"Amma",ic:v("#ic"),id2:v("#id2"),et:v("#et"),es:v("#es"),cats:DEFAULT_CATS.slice(),start:today(),...emptyR()};
+    S={a:$("#a").value||"K",b:$("#b").value||"M",ia:v("#ia"),ib:v("#ib"),c:$("#c").value||"Appa",d:$("#d").value||"Amma",ic:v("#ic"),id2:v("#id2"),et:v("#et"),es:v("#es"),gkey:DEFAULT_GEMINI_KEY,cats:DEFAULT_CATS.slice(),start:today(),...emptyR()};
     P=split(S);R={};COLS.forEach(c=>R[c]=S[c]);save();render()}}
 
 function render(){
@@ -1457,7 +1670,7 @@ function render(){
     ["sav","💰","Savings"],
     ["bank","🏦","Bank/Cash"],
     ["loans","💳","Loans"],
-    ["ai","✨","Gemini AI"]
+    ["ai","✨","AI Assistant"]
   ];
   const V={home,exp:expTab,inc:incTab,sav:savTab,bank:bankTab,loans,ai:assistant,calc:calcTab,rep:repTab}[tab]();
   const mn=["home","exp","inc","sav"].includes(tab)?`<div class="mon"><button data-mp="-1" aria-label="Previous month">‹</button>${monName(mon)}<button data-mp="1" aria-label="Next month">›</button></div>`:"";
@@ -1524,16 +1737,20 @@ function wire(){
   all("[data-tab]",b=>b.onclick=()=>{tab=b.dataset.tab;navOpen=false;render();scrollTo(0,0)});
   if(tab==="calc")calcWire(all);
 
-  // Gemini AI Assistant chat wiring
+  // AI Assistant chat wiring (Gemini API + Smart Local Fallback)
   if(tab==="ai"){
     const cb=$("#chatbox");if(cb)cb.scrollTop=cb.scrollHeight;
     const ask=async txt=>{
-      const q=String(txt||"").trim();if(!q||aiBusy)return;
+      const q=String(txt||"").trim();if(!q||aiLoading)return;
       chatMsgs.push({role:"user",text:q});
-      aiBusy=true;render();
-      const ans=await askGeminiAI(q);
-      aiBusy=false;
-      chatMsgs.push({role:"ai",raw:ans.raw,html:ans.html});
+      aiLoading=true;render();
+      const apiReply=await callGeminiAPI(q);
+      aiLoading=false;
+      if(apiReply){
+        chatMsgs.push({role:"ai",html:fmtAIText(apiReply),raw:apiReply});
+      }else{
+        chatMsgs.push({role:"ai",html:answerLocalAI(q)});
+      }
       render();
     };
     all("[data-aiq]",b=>b.onclick=()=>ask(b.dataset.aiq));
