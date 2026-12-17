@@ -147,7 +147,7 @@ h1{font-size:24px;margin:4px 0}
 .card[data-edit]{cursor:pointer;transition:transform .14s cubic-bezier(.34,1.56,.64,1),border-color .15s ease}
 .card[data-edit]:active{transform:scale(.985);border-color:var(--em)}
 
-/* BudgetBuddy Hero Summary Card */
+/* Hero Summary Card */
 .hero{
   position:relative;overflow:hidden;
   background:var(--hero-bg);color:#fff;
@@ -161,9 +161,23 @@ h1{font-size:24px;margin:4px 0}
   animation:shimmer 7s ease-in-out infinite;pointer-events:none;
 }
 .hero-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
-.hero-tag{font-size:11.5px;font-weight:700;letter-spacing:.4px;color:rgba(255,255,255,.9);text-transform:uppercase}
+.hero-tag{font-size:11.5px;font-weight:700;letter-spacing:.4px;color:rgba(255,255,255,.92);text-transform:uppercase}
 .hero-pill{font-size:11px;font-weight:700;background:rgba(255,255,255,.2);color:#fff;padding:3px 9px;border-radius:12px;backdrop-filter:blur(6px)}
-.hero-lbl{font-size:12px;color:rgba(255,255,255,.82);margin-top:10px;position:relative;z-index:1}
+.hero-sel-wrap{position:relative;z-index:2;margin-top:8px;display:inline-flex;align-items:center}
+.hero-sel{
+  appearance:none;-webkit-appearance:none;
+  width:auto;min-width:142px;margin:0;
+  padding:6px 28px 6px 11px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.34);
+  background:rgba(255,255,255,.18);
+  color:#fff;font-size:12.5px;font-weight:700;
+  backdrop-filter:blur(6px);cursor:pointer;
+}
+.hero-sel:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.22)}
+.hero-sel option{color:#111827;background:#ffffff}
+.hero-sel-arr{position:absolute;right:10px;pointer-events:none;font-size:10px;color:#fff;opacity:.92}
+.hero-lbl{font-size:12px;color:rgba(255,255,255,.82);margin-top:11px;position:relative;z-index:1}
 .hero-big{font-size:35px;font-weight:800;letter-spacing:-1px;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums;position:relative;z-index:1}
 .hero-sub{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12px;color:rgba(255,255,255,.9);position:relative;z-index:1}
 .hero-stats{
@@ -319,6 +333,7 @@ label{font-size:12px;color:var(--mute);display:block;font-weight:600}
 
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.three b{display:block;font-size:14.5px;font-variant-numeric:tabular-nums}
 .four-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.four-strip b{display:block;font-size:13px;font-variant-numeric:tabular-nums}
+.cc-note-row{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:12.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 
 .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .key{background:var(--surface);color:var(--ink);border:1px solid var(--line);font-size:20px;padding:14px 0;box-shadow:var(--sh)}
@@ -555,6 +570,7 @@ const me=()=>{try{return localStorage.getItem("kudumbam.me")}catch(e){return nul
 let S=null,tab="home",P=null,R=emptyR(),synced={},ready=false,L0=fix(load()),flt="all",iflt="all",acflt="all",ctab="c",ce="",asked=false;
 let locked=true,booted=false,idleTimer=null,lastActive=Date.now();
 let navOpen=false,chatMsgs=[],aiLoading=false,pinShake=false,lastAiErr="";
+let homeWho="all";
 const got={};
 
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -583,7 +599,6 @@ const accObj=id=>S.acc.find(a=>String(a.id)===String(id));
 const accName=id=>{const a=accObj(id);return a?(isCC(a)?"💳 ":"")+a.name+" ("+who(a.w)+")":""};
 
 // Credit Card: positive = Unpaid Due owed on card.
-// Exp / Sav on CC INCREASES due; Refund(Inc) or CC Bill Payment(ccpay) DECREASES due.
 const ccDue=a=>{
   if(!a||!a.id)return +a?.bal||0;
   const id=String(a.id);
@@ -594,8 +609,7 @@ const ccDue=a=>{
   return (+a.bal||0)+spent-refund-paid;
 };
 
-// Bank / Cash: positive = Money available.
-// CC Bill Payment paid FROM this account REDUCES balance without touching Selavu/Varavu.
+// Bank / Cash: actual available money. CC Bill Payment paid FROM this account deducts here.
 const bankCashBal=a=>{
   if(!a||!a.id)return +a?.bal||0;
   const id=String(a.id);
@@ -606,6 +620,16 @@ const bankCashBal=a=>{
 const accBal=a=>isCC(a)?ccDue(a):bankCashBal(a);
 const bankCashList=()=>S.acc.filter(a=>!isCC(a));
 const ccList=()=>S.acc.filter(isCC);
+
+function homeMetrics(){
+  const Eall=inM(S.exp,mon),SVall=inM(S.sav,mon);
+  const isAll=homeWho==="all";
+  const I=isAll?income(mon):incOf(homeWho,mon);
+  const E=isAll?Eall:Eall.filter(e=>e.w===homeWho);
+  const SV=isAll?SVall:SVall.filter(x=>x.w===homeWho);
+  const sp=sum(E),sv=sum(SV),left=I-sp-sv;
+  return {isAll,Eall,SVall,I,E,SV,sp,sv,left};
+}
 
 function applyLoanDeduction(loanId,amt){
   const l=S.loans.find(x=>String(x.id)===String(loanId));
@@ -622,10 +646,21 @@ function revertLoanDeduction(loanId,paidAmt){
 }
 
 /* ---------- Daily Smart Suggestion + Gemini AI ---------- */
-function getDailySuggestion(){
+function getDailySuggestion(member="all"){
+  if(member!=="all"){
+    const E=inM(S.exp,mon).filter(e=>e.w===member);
+    const SV=inM(S.sav,mon).filter(x=>x.w===member);
+    const sp=sum(E),sv=sum(SV),I=incOf(member,mon),left=I-sp-sv;
+    const cMap={};E.forEach(e=>cMap[e.cat]=(cMap[e.cat]||0)+e.amt);
+    const top=Object.entries(cMap).sort((a,b)=>b[1]-a[1])[0];
+    if(member==="f"){
+      return `<b>Veedu (${monName(mon)})</b> — Mothha selavu <b>${inr(sp)}</b>${top?`, adhigam: <b>${esc(top[0])}</b> (${inr(top[1])})`:""}.`;
+    }
+    return `<b>${esc(who(member))} (${monName(mon)})</b> — Varavu <b>${inr(I)}</b>, Selavu <b>${inr(sp)}</b>, Savings <b>${inr(sv)}</b>, meedham <b>${inr(left)}</b>${top?` • Top: <b>${esc(top[0])}</b> (${inr(top[1])})`:""}.`;
+  }
   const curM=today().slice(0,7);
   const I=income(curM),E=inM(S.exp,curM),SV=inM(S.sav,curM);
-  const sp=sum(E),sv=sum(SV),em=emi(),left=I-sp-sv;
+  const sp=sum(E),sv=sum(SV),left=I-sp-sv;
   const dNow=new Date(),daysInM=new Date(dNow.getFullYear(),dNow.getMonth()+1,0).getDate();
   const remDays=Math.max(1,daysInM-dNow.getDate()+1);
   const dailySafe=Math.max(0,Math.round(left/remDays));
@@ -689,7 +724,7 @@ async function callGeminiAPI(userQ){
   if(!key){lastAiErr="No API key set";return null}
   const sysPrompt=`You are Gemini, Karthik Mohan's personal AI collaborator inside his "K ❤️ M Family" finance app.
 Talk like a warm, sharp, supportive peer in natural conversational Tanglish (Tamil written in English letters mixed with clear English financial terms)—direct, candid, practical, never stiff.
-Start directly with the answer. Use exact ₹ numbers from the live JSON data below. Credit Card spends are already counted in Selavu; CC Bill Payments are Bank→Card transfers and are NOT extra Selavu. Use • bullets and **bold** key numbers.
+Start directly with the answer. Use exact ₹ numbers from the live JSON data below. Available Cash+Bank Balance is shown separately from Credit Card Due (never subtract CC Due from Cash+Bank Balance). Credit Card spends are already counted in Selavu; CC Bill Payments are Bank→Card transfers and are NOT extra Selavu. Use • bullets and **bold** key numbers.
 
 LIVE FAMILY DATA:
 ${buildFinanceContext()}`;
@@ -724,7 +759,7 @@ function answerLocalAI(qRaw){
   const useLast=q.includes("last month")||q.includes("kadantha maasam")||q.includes("previous month")||q.includes("pona maasam");
   const targetM=useLast?prevMonthStr(mon):mon;
   const mLabel=monName(targetM);
-  const I=income(targetM),E=inM(S.exp,targetM),SV=inM(S.sav,targetM),INC=inM(S.inc,targetM);
+  const I=income(targetM),E=inM(S.exp,targetM),SV=inM(S.sav,targetM);
   const sp=sum(E),sv=sum(SV),left=I-sp-sv;
   const dNow=new Date(),daysInM=new Date(dNow.getFullYear(),dNow.getMonth()+1,0).getDate();
   const remDays=Math.max(1,daysInM-dNow.getDate()+1),dailySafe=Math.max(0,Math.round(left/remDays));
@@ -735,7 +770,6 @@ function answerLocalAI(qRaw){
     return `Nalla irukken ${esc(S.a)}! 😊 <b>${mLabel}</b> meedham <b>${inr(left)}</b> iruku. Selavu breakdown, Credit Card due, Bank balance, illa Loan plan — enna venum naalum kelunga!`;
   }
 
-  // Credit Card query
   if(q.includes("credit")||q.includes("card")||/\bcc\b/.test(q)){
     const ccs=ccList();
     if(!ccs.length)return "Innum Credit Card add pannala. Left menu → <b>Bank/Card</b> poitu <b>Credit Card</b> add pannunga!";
@@ -745,7 +779,6 @@ function answerLocalAI(qRaw){
     return `<b>Credit Card Summary:</b><br>${lines}<br><br>Mothha Due: <b>${inr(totDue)}</b> | ${mLabel} Bill Paid: <b>${inr(paidM)}</b> <span class="mute">(Selavu-la double-count aagathu)</span>`;
   }
 
-  // Affordability
   const numM=q.match(/(\d[\d,]*)/);
   if(numM&&(q.includes("pannalama")||q.includes("vangalama")||q.includes("buy")||q.includes("spend")||q.includes("mudiyuma")||q.includes("afford"))){
     const amt=+numM[1].replace(/,/g,"")||0;
@@ -757,7 +790,6 @@ function answerLocalAI(qRaw){
     }
   }
 
-  // Why high / Top spending
   if(q.includes("yen")||q.includes("why")||q.includes("adhigam")||q.includes("enga pochu")){
     if(!E.length)return `${mLabel}-la selavu entries illa ${esc(S.a)}!`;
     const cMap={};E.forEach(e=>cMap[e.cat]=(cMap[e.cat]||0)+e.amt);
@@ -766,7 +798,6 @@ function answerLocalAI(qRaw){
     return `<b>${mLabel} Top Selavu:</b><br>`+top.map(([c,v])=>`• ${esc(c)}: <b>${inr(v)}</b> (${pct(v,sp)}%)`).join("<br>")+`<br><br><b>Periya Entries:</b><br>`+big.map(x=>`• ${esc(x.n||x.cat)} — <b>${inr(x.amt)}</b> (${esc(who(x.w))}, ${x.d})`).join("<br>");
   }
 
-  // Recent list
   if(q.includes("list")||q.includes("recent")||q.includes("entries")||q.includes("history")){
     const allR=[
       ...S.exp.map(x=>({t:"Selavu",d:x.d,w:who(x.w),l:x.n||x.cat,a:"−"+inr(x.amt)})),
@@ -777,7 +808,6 @@ function answerLocalAI(qRaw){
     return allR.length?`<b>Latest ${allR.length} Entries:</b><br>`+allR.map(x=>`• <b>${esc(x.l)}</b> (${x.t}): <b>${x.a}</b> — ${esc(x.w)} (${x.d})`).join("<br>"):"Innum entries ethuvum illa!";
   }
 
-  // Compare
   if(q.includes("compare")||q.includes("diff")||q.includes("vithiyasam")||(useLast&&(q.includes("selavu")||q.includes("budget")))){
     const curE=sum(inM(S.exp,mon)),prevE=sum(inM(S.exp,prevMonthStr(mon)));
     const curS=sum(inM(S.sav,mon)),prevS=sum(inM(S.sav,prevMonthStr(mon)));
@@ -785,7 +815,6 @@ function answerLocalAI(qRaw){
     return `<b>${monName(prevMonthStr(mon))} vs ${monName(mon)}:</b><br>• Selavu: ${inr(prevE)} → <b>${inr(curE)}</b> (${diff>0?`+${inr(diff)} adhigam`:`${inr(Math.abs(diff))} kammi`})<br>• Savings: ${inr(prevS)} → <b>${inr(curS)}</b>`;
   }
 
-  // Advice / Budget
   if(q.includes("advice")||q.includes("tip")||q.includes("save")||q.includes("budget")||q.includes("plan")||q.includes("reduce")){
     const cMap={};E.forEach(e=>cMap[e.cat]=(cMap[e.cat]||0)+e.amt);
     const top=Object.entries(cMap).sort((a,b)=>b[1]-a[1])[0];
@@ -796,7 +825,6 @@ function answerLocalAI(qRaw){
       `<br>• Savings rate: <b>${pct(sv,I)}%</b> (Target 20% = ${inr(I*0.2)})`;
   }
 
-  // Today / Yesterday
   if(q.includes("inniku")||q.includes("today")){
     const td=today(),te=S.exp.filter(x=>x.d===td),ti=S.inc.filter(x=>x.d===td),ts=S.sav.filter(x=>x.d===td);
     return (!te.length&&!ti.length&&!ts.length)?`Inniku (${td}) innum entry podala.`:`<b>Inniku (${td}):</b><br>• Selavu: <b>${inr(sum(te))}</b> • Varavu: <b>${inr(sum(ti))}</b> • Savings: <b>${inr(sum(ts))}</b>`;
@@ -806,7 +834,6 @@ function answerLocalAI(qRaw){
     return te.length?`Nethu (${yd}) Selavu: <b>${inr(sum(te))}</b>`:"Nethu entries illa.";
   }
 
-  // Person check
   const people=[["a",S.a],["b",S.b],["c",S.c||"Appa"],["d",S.d||"Amma"],["f","Veedu"]];
   for(const [k,nm] of people){
     if(nm&&q.split(/[\s,?.!']+/).includes(nm.toLowerCase())){
@@ -815,24 +842,21 @@ function answerLocalAI(qRaw){
     }
   }
 
-  // Bank / Cash
   if(q.includes("bank")||q.includes("cash")||q.includes("account")||q.includes("balance")){
     const bc=bankCashList(),cc=ccList();
     if(!S.acc.length)return "Innum accounts add pannala. Left menu → <b>Bank/Card</b> poitu add pannunga!";
     const totBC=bc.reduce((s,a)=>s+bankCashBal(a),0),totCC=cc.reduce((s,a)=>s+ccDue(a),0);
     return `<b>Accounts Snapshot:</b><br>`+
       bc.map(a=>`• ${a.kind==="cash"?"💵":"🏦"} <b>${esc(a.name)}</b>: <b>${inr(bankCashBal(a))}</b>`).join("<br>")+
-      (cc.length?`<br>`+cc.map(a=>`• 💳 <b>${esc(a.name)}</b> Due: <b>${inr(ccDue(a))}</b>`).join("<br>"):"")+
-      `<br><br>Liquid Net (Cash+Bank−CC Due): <b>${inr(totBC-totCC)}</b>`;
+      `<br><br>Total Balance (Cash + Bank): <b>${inr(totBC)}</b>`+
+      (cc.length?`<br>💳 Credit Card Due (Thaniya): <b>${inr(totCC)}</b><br>`+cc.map(a=>`• <b>${esc(a.name)}</b>: ${inr(ccDue(a))}`).join("<br>"):"");
   }
 
-  // Loans
   if(q.includes("loan")||q.includes("emi")||q.includes("kadan")){
     if(!S.loans.length)return "Ippo entha loan-um illa 🎉";
     return `<b>Loans Status:</b><br>`+S.loans.map(l=>`• <b>${esc(l.name)}</b>: Baaki <b>${inr(l.out)}</b> | EMI ${inr(l.emi)} (${l.rate||0}%)`).join("<br>")+`<br><br>Total Baaki: <b>${inr(S.loans.reduce((s,l)=>s+(+l.out||0),0))}</b>`;
   }
 
-  // Item / category search
   const stop=new Set(["evlo","evalo","selavu","varavu","savings","intha","maasam","last","pona","kadantha","month","total","enna","epdi","iruku","irukku","sollu","kaatu","kattu","details","status","amount","panam"]);
   const words=q.split(/[\s,?.!]+/).filter(w=>w.length>=2&&!stop.has(w));
   if(words.length){
@@ -842,7 +866,7 @@ function answerLocalAI(qRaw){
     if(aE.length)return `${mLabel}-la illa, All-time (${esc(words.join(" "))}): <b>${inr(sum(aE))}</b> (${aE.length} entries)`;
   }
 
-  return `<b>${mLabel} Quick Kanakku:</b><br>• Varavu: <b>${inr(I)}</b> | Selavu: <b>${inr(sp)}</b> | Savings: <b>${inr(sv)}</b><br>• Meedham: <b>${inr(left)}</b> (Safe limit: <b>${inr(dailySafe)}/day</b>)<br><br>💡 ${getDailySuggestion()}`;
+  return `<b>${mLabel} Quick Kanakku:</b><br>• Varavu: <b>${inr(I)}</b> | Selavu: <b>${inr(sp)}</b> | Savings: <b>${inr(sv)}</b><br>• Meedham: <b>${inr(left)}</b> (Safe limit: <b>${inr(dailySafe)}/day</b>)<br><br>💡 ${getDailySuggestion("all")}`;
 }
 
 /* ---------- PIN Lock + 1-Min Auto-Lock ---------- */
@@ -1246,7 +1270,7 @@ const catBars=(E,key="cat",barCls="")=>{
   </div>`).join("");
 };
 
-function donutCard(E){
+function donutCard(E,memberLbl=""){
   if(!E.length)return "";
   const t={};E.forEach(e=>{const k=e.cat||"Other";t[k]=(t[k]||0)+e.amt});
   const sorted=Object.entries(t).sort((a,b)=>b[1]-a[1]),tot=sum(E);
@@ -1260,8 +1284,9 @@ function donutCard(E){
     <div class="donut-lbl"><span style="width:9px;height:9px;border-radius:50%;background:${colors[i%colors.length]};display:inline-block;flex-shrink:0"></span><span style="overflow:hidden;text-overflow:ellipsis">${esc(c.replace(/^(\p{Extended_Pictographic}|\S+)\s+/u,""))}</span></div>
     <div style="white-space:nowrap" class="num"><span class="mute">${pct(v,tot)}%</span> <b style="margin-left:4px">${inr(v)}</b></div>
   </div>`).join("");
+  const pillTxt=memberLbl?`${esc(memberLbl)} • ${monName(mon)}`:monName(mon);
   return `<div class="card">
-    <div class="row"><b style="font-size:15px">Spending Analytics</b><span class="pill">${monName(mon)}</span></div>
+    <div class="row"><b style="font-size:15px">Spending Analytics</b><span class="pill">${pillTxt}</span></div>
     <div class="donut-grid">
       <div class="donut-box">
         <svg viewBox="0 0 118 118" style="width:118px;height:118px;transform:rotate(-90deg)">
@@ -1277,30 +1302,47 @@ function donutCard(E){
 
 /* ---------- Screens ---------- */
 function home(){
-  const I=income(mon),E=inM(S.exp,mon),SV=inM(S.sav,mon),sp=sum(E),sv=sum(SV),em=emi();
-  const left=I-sp-sv;
-  const pRows=WHO().map(([k,n])=>{
-    const v=incOf(k,mon),s=sum(E.filter(e=>e.w===k)),svk=sum(SV.filter(x=>x.w===k)),b=v-s-svk;
+  const {isAll,Eall,SVall,I,E,sp,sv,left}=homeMetrics();
+  const em=emi();
+  const loanPaidByWho=sum(E.filter(e=>e.cat===LOAN_CAT));
+
+  const memOpts=[["all","All (Ellarum)"],...WHO().map(([k,n])=>[k,(k==="f"?"🏠 ":"")+n])];
+  const pList=isAll?WHO():WHO().filter(([k])=>k===homeWho);
+  const pRows=pList.map(([k,n])=>{
+    const v=incOf(k,mon),s=sum(Eall.filter(e=>e.w===k)),svk=sum(SVall.filter(x=>x.w===k)),b=v-s-svk;
     return `<tr><td><b>${esc(n)}</b></td><td>${inr(v)}</td><td>${inr(s)}</td><td class="savc">${inr(svk)}</td><td class="amt ${b<0?"neg":"pos"}">${inr(b)}</td></tr>`;
   }).join("");
-  const cashTot=S.acc.filter(a=>a.kind==="cash").reduce((s,a)=>s+bankCashBal(a),0);
-  const bankTot=S.acc.filter(a=>a.kind!=="cash"&&a.kind!=="cc").reduce((s,a)=>s+bankCashBal(a),0);
-  const ccs=ccList(),ccDueTot=ccs.reduce((s,a)=>s+ccDue(a),0),netAssets=cashTot+bankTot-ccDueTot;
+
+  // Accounts card: Actual available Cash + Bank ONLY (CC Due NEVER subtracted from Balance!)
+  const myAccs=isAll?S.acc:S.acc.filter(a=>a.w===homeWho);
+  const cashTot=myAccs.filter(a=>a.kind==="cash").reduce((s,a)=>s+bankCashBal(a),0);
+  const bankTot=myAccs.filter(a=>a.kind!=="cash"&&a.kind!=="cc").reduce((s,a)=>s+bankCashBal(a),0);
+  const availTot=cashTot+bankTot;
+  const myCCs=myAccs.filter(isCC),myCCDue=myCCs.reduce((s,a)=>s+ccDue(a),0);
   const ef=emSaved();
 
   return `<div class="hero">
-    <div class="hero-top"><span class="hero-tag">${esc(S.a)} ❤️ ${esc(S.b)} Family</span><span class="hero-pill">Save ${pct(sv,I)}%</span></div>
-    <div class="hero-lbl">${monName(mon)} — Meedham Balance</div>
+    <div class="hero-top">
+      <span class="hero-tag">${esc(S.a)} ❤️ ${esc(S.b)} Family</span>
+      <span class="hero-pill">Save ${pct(sv,I)}%</span>
+    </div>
+    <div class="hero-sel-wrap">
+      <select id="homewho" class="hero-sel" aria-label="Family Member">
+        ${memOpts.map(([v,n])=>`<option value="${esc(v)}" ${homeWho===v?"selected":""}>${esc(n)}</option>`).join("")}
+      </select>
+      <span class="hero-sel-arr">▼</span>
+    </div>
+    <div class="hero-lbl">${isAll?`${monName(mon)} — Meedham Balance`:`${esc(who(homeWho))} • ${monName(mon)} — Meedham`}</div>
     <div class="hero-big">${inr(left)}</div>
     <div class="hero-sub">
-      <span>${ccDueTot>0?`Card Due: ${inr(ccDueTot)}`:"Budget tracking live"}</span>
+      <span>${isAll?"All members • Live":esc(who(homeWho))+" • Live"}</span>
       <svg width="78" height="22" viewBox="0 0 78 22" fill="none"><path d="M2 18 Q 16 7, 29 13 T 56 6 T 76 3" stroke="#fff" stroke-opacity=".9" stroke-width="2.4" stroke-linecap="round"/></svg>
     </div>
     <div class="hero-stats">
       <div>Varavu<b>${inr(I)}</b></div>
       <div>Selavu<b>${inr(sp)}</b></div>
       <div>Savings<b>${inr(sv)}</b></div>
-      <div>EMI<b>${inr(em)}</b></div>
+      ${isAll?`<div>EMI<b>${inr(em)}</b></div>`:`<div>Loan Paid<b>${inr(loanPaidByWho)}</b></div>`}
     </div>
   </div>
 
@@ -1308,27 +1350,33 @@ function home(){
     <button data-q="exp"><span class="qico exp"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>Selavu</button>
     <button data-q="inc"><span class="qico inc"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 5v14M5 12l7 7 7-7"/></svg></span>Varavu</button>
     <button data-q="sav"><span class="qico sav"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></span>Savings</button>
-    ${ccs.length
-      ?`<button data-ccpay="1"><span class="qico cc"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg></span>Pay CC</button>`
+    ${myCCs.length
+      ?`<button data-ccpay="${esc(myCCs[0].id)}"><span class="qico cc"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg></span>Pay CC</button>`
       :`<button data-t="bank"><span class="qico cc"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg></span>Accounts</button>`}
   </div>
 
   <div class="daily-ai" data-tab="ai">
-    <div class="daily-ai-hdr"><span class="daily-ai-tag">✨ Today's AI Tip</span><span class="pill">Ask AI ›</span></div>
-    <div class="daily-ai-txt">${getDailySuggestion()}</div>
+    <div class="daily-ai-hdr"><span class="daily-ai-tag">${isAll?"✨ Today's AI Tip":"✨ "+esc(who(homeWho))+" Snapshot"}</span><span class="pill">Ask AI ›</span></div>
+    <div class="daily-ai-txt">${getDailySuggestion(homeWho)}</div>
   </div>
 
   <div class="card"><table class="ptbl"><thead><tr><th>Name</th><th>Varavu</th><th>Selavu</th><th>Savings</th><th>Bal</th></tr></thead><tbody>${pRows}</tbody></table></div>
 
-  ${donutCard(E)}
+  ${donutCard(E,isAll?"":who(homeWho))}
 
   <div class="card" data-t="bank" style="cursor:pointer">
-    ${ccs.length
-      ?`<div class="four-strip"><div><span class="mute">Cash</span><b>${inr(cashTot)}</b></div><div><span class="mute">Bank</span><b>${inr(bankTot)}</b></div><div><span class="mute">CC Due</span><b class="${ccDueTot>0?"neg":"pos"}">${inr(ccDueTot)}</b></div><div><span class="mute">Net</span><b class="${netAssets<0?"neg":""}">${inr(netAssets)}</b></div></div>`
-      :`<div class="three"><div><span class="mute">💵 Cash</span><b>${inr(cashTot)}</b></div><div><span class="mute">🏦 Bank</span><b>${inr(bankTot)}</b></div><div><span class="mute">Mothham</span><b>${inr(cashTot+bankTot)}</b></div></div>`}
+    <div class="three">
+      <div><span class="mute">💵 Cash</span><b>${inr(cashTot)}</b></div>
+      <div><span class="mute">🏦 Bank</span><b>${inr(bankTot)}</b></div>
+      <div><span class="mute">Balance</span><b class="${availTot<0?"neg":"pos"}">${inr(availTot)}</b></div>
+    </div>
+    ${myCCs.length?`<div class="cc-note-row">
+      <span class="mute">💳 Credit Card Due (balance-la less aagathu)</span>
+      <b class="${myCCDue>0?"neg":"pos"} num">${inr(myCCDue)}</b>
+    </div>`:""}
   </div>
 
-  ${S.et?`<div class="card" data-t="sav" style="cursor:pointer"><div class="row"><b>🛡️ Emergency fund</b><span class="pill">${pct(ef,S.et)}%</span></div><div class="bar g"><i style="width:${pct(ef,S.et)}%"></i></div><div class="row mute"><span>${inr(ef)} / ${inr(S.et)}</span><span>View ›</span></div></div>`:""}`;
+  ${isAll&&S.et?`<div class="card" data-t="sav" style="cursor:pointer"><div class="row"><b>🛡️ Emergency fund</b><span class="pill">${pct(ef,S.et)}%</span></div><div class="bar g"><i style="width:${pct(ef,S.et)}%"></i></div><div class="row mute"><span>${inr(ef)} / ${inr(S.et)}</span><span>View ›</span></div></div>`:""}`;
 }
 
 function expTab(){
@@ -1360,7 +1408,8 @@ function savTab(){
 function bankTab(){
   const cash=S.acc.filter(a=>a.kind==="cash"),bank=S.acc.filter(a=>a.kind!=="cash"&&a.kind!=="cc"),ccs=ccList();
   const cTot=cash.reduce((s,a)=>s+bankCashBal(a),0),bTot=bank.reduce((s,a)=>s+bankCashBal(a),0);
-  const ccTot=ccs.reduce((s,a)=>s+ccDue(a),0),net=cTot+bTot-ccTot;
+  const availTot=cTot+bTot;
+  const ccTot=ccs.reduce((s,a)=>s+ccDue(a),0);
 
   const allTx=[
     ...S.exp.filter(x=>x.ac).map(x=>({...x,_c:"exp"})),
@@ -1374,12 +1423,17 @@ function bankTab(){
   ));
 
   return `<h2 style="margin-top:4px">Bank, Cash & Credit Cards</h2>
-  <div class="card"><div class="four-strip">
-    <div><span class="mute">Cash</span><b>${inr(cTot)}</b></div>
-    <div><span class="mute">Bank</span><b>${inr(bTot)}</b></div>
-    <div><span class="mute">CC Due</span><b class="${ccTot>0?"neg":"pos"}">${inr(ccTot)}</b></div>
-    <div><span class="mute">Net</span><b class="${net<0?"neg":""}">${inr(net)}</b></div>
-  </div></div>
+  <div class="card">
+    <div class="three">
+      <div><span class="mute">💵 Cash</span><b>${inr(cTot)}</b></div>
+      <div><span class="mute">🏦 Bank</span><b>${inr(bTot)}</b></div>
+      <div><span class="mute">Balance</span><b class="${availTot<0?"neg":"pos"}">${inr(availTot)}</b></div>
+    </div>
+    ${ccs.length?`<div class="cc-note-row">
+      <span class="mute">💳 Credit Card Due (balance-la less aagathu)</span>
+      <b class="${ccTot>0?"neg":"pos"} num">${inr(ccTot)}</b>
+    </div>`:""}
+  </div>
 
   ${bank.length||cash.length?`<h2>Bank & Cash Accounts</h2>`+
     [...bank,...cash].map(a=>`<div class="card row" data-edit="acc:${esc(a.id)}">
@@ -1426,7 +1480,7 @@ function loans(){const tot=S.loans.reduce((s,l)=>s+(+l.out||0),0);
 
 function assistant(){
   if(!chatMsgs.length){
-    chatMsgs.push({role:"ai",html:`Vanakkam <b>${esc(S.a)}</b>! 👋<br><br>💡 <b>Today's Tip:</b><br>${getDailySuggestion()}<br><br><span class="mute">Enna venum naalum kelunga — selavu, Credit Card bill, bank balance, loan plan!</span>`});
+    chatMsgs.push({role:"ai",html:`Vanakkam <b>${esc(S.a)}</b>! 👋<br><br>💡 <b>Today's Tip:</b><br>${getDailySuggestion("all")}<br><br><span class="mute">Enna venum naalum kelunga — selavu, Credit Card bill, bank balance, loan plan!</span>`});
   }
   const quickQs=["Credit Card due?","Yen selavu adhigam aachu?","Recent list kaatu","Last month vs intha maasam","Bank & Cash balance?","Epdi save panalam?"];
   return `<div class="row" style="margin-top:4px"><h2 style="margin:0">AI Assistant ✨</h2><button class="ghost sm" id="aiclear">Clear</button></div>
@@ -1686,11 +1740,11 @@ function render(){
 
   if(draft&&$("#aiinp"))$("#aiinp").value=draft;
   const big=$(".hero-big");
-  if(big){
-    const to=Math.round(income(mon)-sum(inM(S.exp,mon))-sum(inM(S.sav,mon)));
+  if(big&&tab==="home"){
+    const to=Math.round(homeMetrics().left);
     if(to!==lastBal&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
-      const from=lastBal||0,t0=performance.now();
-      const step=t=>{const p=Math.max(0,Math.min(1,(t-t0)/650));big.textContent=inr(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)};
+      const from=lastBal??to,t0=performance.now();
+      const step=t=>{const p=Math.max(0,Math.min(1,(t-t0)/600));big.textContent=inr(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)};
       requestAnimationFrame(step);
     }
     lastBal=to;
@@ -1703,6 +1757,7 @@ function wire(){
   const bg=$("#nav-bg"),dc=$("#dock-close"),eh=$("#edge-handle");
   if(bg)bg.onclick=()=>setNav(false);if(dc)dc.onclick=()=>setNav(false);if(eh)eh.onclick=()=>setNav(true);
   if($("#themetog"))$("#themetog").onclick=()=>{applyTheme(getTheme()==="dark"?"light":"dark");render()};
+  if($("#homewho"))$("#homewho").onchange=e=>{homeWho=e.target.value;render()};
 
   all("[data-t]",b=>b.onclick=()=>{tab=b.dataset.t;navOpen=false;render();scrollTo(0,0)});
   all("[data-mp]",b=>b.onclick=()=>{shift(+b.dataset.mp);render()});
@@ -1712,7 +1767,11 @@ function wire(){
   all("[data-set]",b=>b.onclick=settings);
   all("[data-em]",b=>b.onclick=()=>modal("Emergency fund",[{k:"et",l:"Target (₹)",t:"number",v:S.et||""},{k:"es",l:"Starting balance (₹)",t:"number",v:S.es||""}],o=>Object.assign(S,o)));
   const add={home:"exp",exp:"exp",inc:"inc",sav:"sav",bank:"acc",loans:"loans",ai:"exp"};
-  if($("#fab"))$("#fab").onclick=()=>form(add[tab]);
+  if($("#fab"))$("#fab").onclick=()=>{
+    const c=add[tab];
+    const def=(tab==="home"&&homeWho!=="all")?{w:homeWho}:{};
+    form(c,null,def);
+  };
 
   all("[data-rq]",b=>b.onclick=()=>{
     const q=b.dataset.rq,n=new Date(),y=n.getFullYear(),m=n.getMonth(),back=k=>{const d=new Date();d.setDate(d.getDate()-k);return ds(d)};
@@ -1750,7 +1809,14 @@ function wire(){
     if($("#aiclear"))$("#aiclear").onclick=()=>{if(!aiLoading){chatMsgs=[];render()}};
   }
 
-  all("[data-q]",b=>b.onclick=()=>b.dataset.q==="em"?form("sav",null,{type:SAVT[0]}):form(b.dataset.q));
+  all("[data-q]",b=>b.onclick=()=>{
+    const q=b.dataset.q;
+    if(q==="em")form("sav",null,{type:SAVT[0]});
+    else{
+      const def=(tab==="home"&&homeWho!=="all"&&q!=="acc")?{w:homeWho}:{};
+      form(q,null,def);
+    }
+  });
   all("[data-acadd]",b=>b.onclick=e=>{e.stopPropagation();const a=accObj(b.dataset.acadd);if(a)form("inc",null,{w:a.w||"a",ac:String(a.id)})});
   all("[data-ccpay]",b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.ccpay;ccpayForm(null,id&&id!=="1"?{ccId:id}:{})});
   all("[data-ccsp]",b=>b.onclick=e=>{e.stopPropagation();const a=accObj(b.dataset.ccsp);if(a)form("exp",null,{ac:String(a.id),w:a.w||"a"})});
